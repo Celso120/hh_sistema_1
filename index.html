@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>WSTB - RH Angola | Sistema Integrado de Gestão Multiempresa</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { background: #eef2f7; font-size: 13px; }
+        
+        /* Top Bar Multiempresa */
+        .top-bar {
+            background: #0a2b3b;
+            color: white;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .empresa-selector {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+        .empresa-selector select {
+            padding: 0.4rem 0.8rem;
+            border-radius: 0.4rem;
+            border: none;
+            background: #1f4e6e;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .empresa-selector select option {
+            background: #0a2b3b;
+        }
+        .btn-empresa {
+            background: #27ae60;
+            padding: 0.3rem 0.8rem;
+            font-size: 0.7rem;
+        }
+        .btn-empresa-danger {
+            background: #e74c3c;
+        }
+        .btn-empresa-warning {
+            background: #f39c12;
+        }
+        .empresa-info-top {
+            font-size: 0.7rem;
+            opacity: 0.9;
+        }
+        
+        .dashboard-main { display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background: #0a2b3b; color: white; position: fixed; height: 100vh; overflow-y: auto; z-index: 10; top: 52px; }
+        .sidebar-header { padding: 1rem; border-bottom: 1px solid #1f4e6e; text-align: center; }
+        .sidebar-header h2 { font-size: 1.1rem; }
+        .sidebar-menu { padding: 0.8rem 0; }
+        .menu-item { padding: 0.6rem 1.2rem; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: 0.2s; border-left: 3px solid transparent; font-size: 0.85rem; }
+        .menu-item:hover, .menu-item.active { background: #1f4e6e; border-left-color: #f1c40f; }
+        .main-content { margin-left: 260px; flex: 1; padding: 1.2rem; margin-top: 0; }
+        .card { background: white; border-radius: 0.8rem; box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 1.2rem; margin-bottom: 1.2rem; }
+        .card-header { font-size: 1rem; font-weight: 600; margin-bottom: 0.8rem; padding-bottom: 0.4rem; border-bottom: 2px solid #e6edf2; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; cursor: pointer; }
+        .card-header:hover { background: #f5f5f5; }
+        .card-body { transition: all 0.3s ease; }
+        .card-body.collapsed { display: none; }
+        .toggle-icon { font-size: 1rem; cursor: pointer; }
+        .btn { padding: 0.4rem 0.8rem; border: none; border-radius: 0.4rem; cursor: pointer; font-weight: 500; font-size: 0.75rem; transition: 0.2s; }
+        .btn-primary { background: #2c7da0; color: white; }
+        .btn-primary:hover { background: #1e5f7a; }
+        .btn-success { background: #27ae60; color: white; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn-secondary { background: #95a5a6; color: white; }
+        .btn-warning { background: #f39c12; color: white; }
+        .btn-info { background: #3498db; color: white; }
+        .btn-sm { padding: 0.2rem 0.5rem; font-size: 0.7rem; }
+        .form-group { margin-bottom: 0.8rem; }
+        .form-group label { display: block; font-weight: 600; font-size: 0.75rem; margin-bottom: 0.2rem; color: #2c3e50; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 0.4rem; font-size: 0.8rem; }
+        .form-group textarea { resize: vertical; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+        th, td { padding: 0.5rem; text-align: left; border-bottom: 1px solid #ecf0f1; }
+        th { background: #f8f9fa; font-weight: 600; }
+        td.valor, td.text-right { text-align: right; }
+        .badge { background: #e0f0f5; padding: 0.15rem 0.5rem; border-radius: 12px; font-size: 0.65rem; }
+        .hidden { display: none; }
+        .empresa-info { background: #f0f6fa; padding: 0.6rem; border-radius: 0.5rem; font-size: 0.7rem; margin-bottom: 1rem; line-height: 1.4; }
+        .delete-mass-bar { background: #fff5f0; padding: 0.6rem; border-radius: 0.6rem; margin-top: 0.8rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .tabela-detalhada { width: 100%; margin-top: 0.8rem; overflow-x: auto; }
+        .tabela-detalhada th { background: #2c7da0; color: white; font-size: 0.7rem; padding: 0.4rem; white-space: nowrap; }
+        .tabela-detalhada td { font-size: 0.7rem; padding: 0.4rem; }
+        .status-edicao { color: #f39c12; font-weight: bold; }
+        .status-gravado { color: #3498db; font-weight: bold; }
+        .status-processado { color: #27ae60; font-weight: bold; }
+        .acao-icon { cursor: pointer; margin: 0 3px; padding: 2px 5px; border-radius: 3px; display: inline-block; }
+        .acao-icon:hover { background: #ddd; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: white; border-radius: 0.8rem; max-width: 95%; width: 95%; max-height: 90%; overflow-y: auto; padding: 1.2rem; }
+        .modal-header { font-weight: bold; font-size: 1.1rem; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid #2c7da0; }
+        .close-modal { float: right; cursor: pointer; font-size: 1.5rem; }
+        .periodo-item { background: #f8f9fa; padding: 0.8rem; margin-bottom: 0.5rem; border-radius: 0.5rem; display: flex; justify-content: space-between; align-items: center; }
+        .status-badge { display: inline-block; padding: 0.2rem 0.5rem; border-radius: 0.3rem; font-size: 0.65rem; }
+        .status-pendente { background: #fff3cd; color: #856404; }
+        .status-encerrado { background: #d1ecf1; color: #0c5460; }
+        .status-processado { background: #d4edda; color: #155724; }
+        .rubrica-linha { background: #f9f9f9; margin-bottom: 0.5rem; padding: 0.5rem; border-radius: 0.4rem; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+        .recibo-duplicado { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; page-break-after: always; }
+        .recibo-metade { flex: 1; min-width: 45%; border: 1px solid #ccc; padding: 1rem; border-radius: 0.5rem; background: white; }
+        .btn-excluir-tudo { background: #c0392b; color: white; }
+        .filtros-periodo { display: flex; gap: 0.5rem; align-items: flex-end; margin-bottom: 1rem; flex-wrap: wrap; }
+        .progress-bar { width: 100%; background: #f0f0f0; border-radius: 4px; overflow: hidden; margin: 0.5rem 0; }
+        .progress-fill { background: #27ae60; height: 20px; width: 0%; transition: width 0.3s; text-align: center; color: white; font-size: 0.7rem; line-height: 20px; }
+        .error-list { background: #fee; border-left: 3px solid #e74c3c; padding: 0.5rem; margin: 0.5rem 0; max-height: 200px; overflow-y: auto; font-size: 0.7rem; }
+        .submenu-header { cursor: pointer; padding: 0.3rem 0; margin-top: 0.5rem; }
+        .submenu-content { padding-left: 1rem; }
+        .submenu-content.collapsed { display: none; }
+        .excel-table { border-collapse: collapse; width: 100%; }
+        .excel-table th, .excel-table td { border: 1px solid #ccc; padding: 4px; }
+        .excel-table th { background: #f0f0f0; }
+        .text-right { text-align: right; }
+        .valor-positivo { color: #27ae60; }
+        .valor-negativo { color: #e74c3c; }
+        .btn-download { background: #27ae60; margin-left: 0.5rem; }
+        .total-row { background: #e8f4f8; font-weight: bold; }
+        .total-row td { border-top: 2px solid #2c7da0; }
+        .report-header { margin-bottom: 1.5rem; text-align: center; }
+        .report-header h2 { margin: 0.2rem 0; }
+        .report-header p { margin: 0.2rem 0; font-size: 0.75rem; color: #555; }
+        .empresa-card { background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 0.5rem; padding: 0.8rem; margin-bottom: 0.8rem; display: flex; justify-content: space-between; align-items: center; }
+        .empresa-card.active { background: #d4edda; border-color: #27ae60; }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    </style>
+</head>
+<body>
+<!-- Top Bar Multiempresa -->
+<div class="top-bar">
+    <div class="empresa-selector">
+        <span>🏢 Empresa:</span>
+        <select id="empresaSelect"></select>
+        <button class="btn btn-empresa btn-sm" id="novaEmpresaBtn">➕ Nova Empresa</button>
+        <button class="btn btn-empresa-warning btn-sm" id="editarEmpresaBtn">✏️ Editar</button>
+        <button class="btn btn-empresa-danger btn-sm" id="excluirEmpresaBtn">🗑️ Excluir</button>
+    </div>
+    <div class="empresa-info-top" id="empresaInfoTop">
+        <span id="empresaNomeTop">WSTB</span> | <span id="empresaNifTop">NIF: ---</span>
+    </div>
+</div>
+
+<div class="dashboard-main">
+    <div class="sidebar">
+        <div class="sidebar-header"><h2>🏢 <span id="sidebarEmpresaNome">WSTB</span></h2><p>Sistema RH Angola</p></div>
+        <div class="sidebar-menu">
+            <div class="menu-item active" data-menu="dashboard">📊 Dashboard</div>
+            <div class="menu-item" data-menu="tabelas">📋 Tabelas Base</div>
+            <div class="menu-item" data-menu="associacoes">🔗 Associações</div>
+            <div class="menu-item" data-menu="infotipos">📝 Infotipos</div>
+            <div class="menu-item" data-menu="processamento">⚙️ Processamento</div>
+            <div class="menu-item" data-menu="relatorios">📑 Relatórios</div>
+            <div class="menu-item" data-menu="sistema">⚙️ Sistema</div>
+            <div class="menu-item" data-menu="empresas">🏭 Empresas</div>
+        </div>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        <div class="empresa-info" id="empresaInfoHeader">
+            <strong id="empresaNomeHeader">WSTB - PRESTAÇÃO DE SERVIÇOS (SU), LDA</strong> | NIF: <span id="empresaNifHeader">5001440276</span><br>
+            <span id="empresaEnderecoHeader">Rua 85, Lote nº 653C, Bairro Patriota, Talatona, Luanda</span><br>
+            📞 <span id="empresaTelefonesHeader">(+244) 925694460 / 930976239 / 930976241</span> | 📧 <span id="empresaEmailHeader">lar04palmeiras@gmail.com</span>
+        </div>
+
+        <div id="dashboardPanel" class="card">
+            <div class="card-header" onclick="toggleCardBody(this)">📊 Dashboard <span class="toggle-icon">▼</span></div>
+            <div class="card-body">
+                <div style="display: grid; grid-template-columns: repeat(4,1fr); gap: 0.8rem;">
+                    <div style="background:#e8f4f8; padding:0.8rem; border-radius:0.6rem; text-align:center"><h3 id="totalColabDash">0</h3><p>Colaboradores</p></div>
+                    <div style="background:#e8f4f8; padding:0.8rem; border-radius:0.6rem; text-align:center"><h3 id="totalFuncoesDash">0</h3><p>Funções</p></div>
+                    <div style="background:#e8f4f8; padding:0.8rem; border-radius:0.6rem; text-align:center"><h3 id="totalContasDash">0</h3><p>Plano Contas</p></div>
+                    <div style="background:#e8f4f8; padding:0.8rem; border-radius:0.6rem; text-align:center"><h3 id="totalPeriodosDash">0</h3><p>Períodos</p></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABELAS BASE -->
+        <div id="tabelasPanel" class="card hidden">
+            <div class="card-header" onclick="toggleCardBody(this)">📋 Tabelas Base <span class="toggle-icon">▼</span></div>
+            <div class="card-body">
+                <div class="submenu-header" onclick="toggleSubmenu(this)">👥 Colaboradores ▼</div>
+                <div class="submenu-content">
+                    <div style="margin-bottom:0.5rem">
+                        <button class="btn btn-primary" id="novoColabBtn">+ Novo</button>
+                        <button class="btn btn-success" id="baixarTemplateColabBtn">📥 Template</button>
+                        <label class="btn btn-secondary" style="cursor:pointer">📂 Importar<input type="file" id="importarColabExcel" accept=".xlsx,.xls,.csv" style="display:none"></label>
+                        <button class="btn btn-danger" id="excluirMassaColabBtn" style="display:none">🗑️ Excluir Selecionados</button>
+                    </div>
+                    <div id="progressColab" class="progress-bar hidden"><div class="progress-fill"></div></div>
+                    <div id="errorColab" class="error-list hidden"></div>
+                    <div class="table-wrapper">
+                        <table id="colabTable" class="excel-table">
+                            <thead><tr><th><input type="checkbox" id="selectAllColab"></th><th>Nome</th><th>NIF</th><th>Nº INSS</th><th>Função</th><th>Ações</th></tr></thead>
+                            <tbody id="colabTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="submenu-header" onclick="toggleSubmenu(this)">💼 Funções ▼</div>
+                <div class="submenu-content">
+                    <div style="margin-bottom:0.5rem"><button class="btn btn-primary" id="novaFuncaoBtn">+ Nova Função</button></div>
+                    <div class="table-scroll">
+                        <table id="funcoesTable" class="excel-table">
+                            <thead><tr><th>ID</th><th>Função</th><th>Ações</th></tr></thead>
+                            <tbody id="funcoesTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="submenu-header" onclick="toggleSubmenu(this)">📚 Plano de Contas ▼</div>
+                <div class="submenu-content">
+                    <div style="margin-bottom:0.5rem">
+                        <button class="btn btn-primary" id="novaContaBtn">+ Nova Conta</button>
+                        <button class="btn btn-success" id="baixarTemplatePlanoContasBtn">📥 Template</button>
+                        <label class="btn btn-secondary" style="cursor:pointer">📂 Importar<input type="file" id="importarPlanoContasExcel" accept=".xlsx,.xls,.csv" style="display:none"></label>
+                    </div>
+                    <div id="progressPlanoContas" class="progress-bar hidden"><div class="progress-fill"></div></div>
+                    <div id="errorPlanoContas" class="error-list hidden"></div>
+                    <div class="table-scroll">
+                        <table id="planoContasTable" class="excel-table">
+                            <thead><tr><th>Nº Conta</th><th>Descrição</th><th>Tipo</th><th>Ações</th></tr></thead>
+                            <tbody id="planoContasBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ASSOCIAÇÕES -->
+        <div id="associacoesPanel" class="card hidden">
+            <div class="card-header" onclick="toggleCardBody(this)">🔗 Associações e Mapping <span class="toggle-icon">▼</span></div>
+            <div class="card-body">
+                <div class="submenu-header" onclick="toggleSubmenu(this)">🔗 Associar Colaborador à Função ▼</div>
+                <div class="submenu-content">
+                    <div class="form-group"><label>Colaborador</label><select id="selectColabFuncao"></select></div>
+                    <div class="form-group"><label>Função</label><select id="selectFuncaoAssociar"></select></div>
+                    <button class="btn btn-primary" id="associarFuncaoBtn">Salvar Associação</button>
+                    <div style="margin-top:1rem"><div id="listaAssociacoes"></div></div>
+                </div>
+
+                <div class="submenu-header" onclick="toggleSubmenu(this)">🔗 Mapping Infotipo x Função x Conta ▼</div>
+                <div class="submenu-content">
+                    <div style="margin-bottom:0.5rem">
+                        <button class="btn btn-success" id="baixarTemplateMappingBtn">📥 Template</button>
+                        <label class="btn btn-secondary" style="cursor:pointer">📂 Importar<input type="file" id="importarMappingExcel" accept=".xlsx,.xls,.csv" style="display:none"></label>
+                    </div>
+                    <div id="progressMapping" class="progress-bar hidden"><div class="progress-fill"></div></div>
+                    <div id="errorMapping" class="error-list hidden"></div>
+                    <div class="filtros-periodo">
+                        <div class="form-group"><label>Infotipo</label><select id="selectInfotipoMapping"></select></div>
+                        <div class="form-group"><label>Função</label><select id="selectFuncaoMapping"></select></div>
+                        <div class="form-group"><label>Conta</label><select id="selectContaMapping"></select></div>
+                        <div class="form-group"><label>Movimento</label><select id="selectMovimentoMapping"><option value="debito">Débito</option><option value="credito">Crédito</option></select></div>
+                        <button class="btn btn-primary" id="novoMappingBtn">+ Adicionar</button>
+                    </div>
+                    <div style="margin-top:1rem">
+                        <div class="table-scroll">
+                            <table id="mappingTable" class="excel-table">
+                                <thead><tr><th>Infotipo</th><th>Função</th><th>Conta</th><th>Movimento</th><th>Ações</th></tr></thead>
+                                <tbody id="mappingBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- INFOTIPOS -->
+        <div id="infotiposPanel" class="card hidden">
+            <div class="card-header" onclick="toggleCardBody(this)">📝 Infotipos por Período <span class="toggle-icon">▼</span></div>
+            <div class="card-body">
+                <div style="margin-bottom:0.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <button class="btn btn-success" id="baixarTemplateInfotipoBtn">📥 Template</button>
+                    <label class="btn btn-secondary" style="cursor:pointer">📂 Importar<input type="file" id="importarInfotipoExcel" accept=".xlsx,.xls,.csv" style="display:none"></label>
+                    <button class="btn btn-danger" id="apagarInfotipoMassaBtn">🗑️ Apagar Infotipo em Massa</button>
+                </div>
+                <div id="progressInfotipo" class="progress-bar hidden"><div class="progress-fill"></div></div>
+                <div id="errorInfotipo" class="error-list hidden"></div>
+                <div class="filtros-periodo">
+                    <div class="form-group"><label>Período</label><input type="month" id="periodoInfotipo" required></div>
+                    <button class="btn btn-primary" id="consultarPeriodoBtn">🔍 Consultar</button>
+                    <button class="btn btn-info" id="copiarPeriodoBtn">📋 Copiar</button>
+                    <button class="btn btn-warning" id="encerrarPeriodoBtn">🔒 Encerrar</button>
+                </div>
+                <div id="infoPeriodoStatus" class="info-periodo hidden"></div>
+                
+                <div class="form-group"><label>Colaborador</label><select id="selectColabInfotipo"></select></div>
+                <div id="rubricasContainer">
+                    <div class="rubrica-linha">
+                        <select class="tipoRubricaItem"><option value="vencimento">Vencimento (+)</option><option value="desconto">Desconto (-)</option></select>
+                        <select class="descRubricaItem"></select>
+                        <input type="number" class="valorRubricaItem" placeholder="Valor (Kz)">
+                        <button class="btn btn-danger btn-sm removerRubricaBtn">🗑️</button>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" id="adicionarRubricaLinhaBtn">+ Adicionar rubrica</button>
+                <button class="btn btn-primary" id="adicionarInfotipoMassaBtn">📌 Adicionar Rubricas</button>
+                
+                <div style="margin-top:1.5rem">
+                    <h4>📋 Infotipos do Período <span id="periodoDisplay">---</span>
+                        <button class="btn btn-success btn-download btn-sm" id="downloadInfotiposExcelBtn">📊 Baixar Excel</button>
+                    </h4>
+                    <div class="table-scroll">
+                        <table id="tabelaInfotipos" class="excel-table">
+                            <thead id="infotiposTableHead"></thead>
+                            <tbody id="tabelaInfotiposBody"></tbody>
+                        </table>
+                    </div>
+                    <div style="margin-top:0.8rem">
+                        <button class="btn btn-success" id="gravarInfotiposBtn">💾 Gravar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROCESSAMENTO -->
+        <div id="processamentoPanel" class="card hidden">
+            <div class="card-header" onclick="toggleCardBody(this)">⚙️ Processamento <span class="toggle-icon">▼</span></div>
+            <div class="card-body">
+                <button class="btn btn-info" id="copiarMesAnteriorBtn">📋 Copiar Mês Anterior</button>
+                <div class="form-group"><label>Período</label><select id="selectPeriodoProcessar"></select></div>
+                <button class="btn btn-primary" id="processarFolhaBtn">📊 Processar</button>
+                <div style="margin-top:1rem">
+                    <h4>📅 Períodos Registados</h4>
+                    <div id="periodosLista"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RELATÓRIOS -->
+        <div id="relatoriosPanel" class="card hidden">
+            <div class="card-header" onclick="toggleCardBody(this)">📑 Relatórios <span class="toggle-icon">▼</span></div>
+            <div class="card-body">
+                <div class="form-group"><label>Período</label><select id="selectPeriodoRelatorio"></select></div>
+                <div class="form-group"><label>Função</label><select id="filtroFuncaoRelatorio"><option value="">Todas</option></select></div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <button class="btn btn-primary" id="gerarRecibosBtn">📄 Recibos</button>
+                    <button class="btn btn-info" id="gerarMapaSalarialBtn">📊 Mapa Salarial</button>
+                    <button class="btn btn-warning" id="gerarMapaIRTBtn">📈 Mapa IRT</button>
+                    <button class="btn btn-success" id="gerarMapaSegSocialBtn">🏦 Mapa SS</button>
+                    <button class="btn btn-secondary" id="gerarMapaContabilisticoBtn">📋 Mapa Contabilístico</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SISTEMA -->
+        <div id="sistemaPanel" class="card hidden">
+            <div class="card-header" onclick="toggleCardBody(this)">⚙️ Sistema <span class="toggle-icon">▼</span></div>
+            <div class="card-body">
+                <div style="margin-bottom:1rem">
+                    <h4>💾 Backup e Restauração</h4>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top:0.5rem">
+                        <button class="btn btn-primary" id="backupDownloadBtn">📥 Download Backup</button>
+                        <button class="btn btn-secondary" id="restoreBackupBtn">📂 Restaurar Backup</button>
+                        <button class="btn btn-danger btn-excluir-tudo" id="btnExcluirTudo">⚠️ APAGAR TUDO</button>
+                    </div>
+                    <input type="file" id="restoreFileInput" accept=".json" style="display:none">
+                </div>
+                <div style="margin-top:1rem">
+                    <h4>📊 Integração com Power BI</h4>
+                    <p>Link para acesso aos dados em formato JSON para integração com Power BI:</p>
+                    <div style="background:#f0f0f0; padding:0.5rem; border-radius:0.4rem; margin-top:0.5rem; word-break:break-all">
+                        <code id="powerBiLink">Carregando...</code>
+                    </div>
+                    <button class="btn btn-info" id="copiarLinkBtn" style="margin-top:0.5rem">📋 Copiar Link</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- EMPRESAS (Gestão) -->
+        <div id="empresasPanel" class="card hidden">
+            <div class="card-header" onclick="toggleCardBody(this)">🏭 Gestão de Empresas <span class="toggle-icon">▼</span></div>
+            <div class="card-body">
+                <div style="margin-bottom: 1rem;">
+                    <button class="btn btn-primary" id="novaEmpresaGestaoBtn">➕ Nova Empresa</button>
+                </div>
+                <div id="listaEmpresasContainer" class="grid-2"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAIS -->
+<div id="modalDetalheProcessamento" class="modal"><div class="modal-content"><span class="close-modal" onclick="fecharModalDetalhe()">&times;</span><div class="modal-header">📋 Detalhe</div><div id="modalDetalheConteudo"></div></div></div>
+<div id="modalRelatorio" class="modal"><div class="modal-content"><span class="close-modal" onclick="fecharModalRelatorio()">&times;</span><div id="modalRelatorioConteudo"></div><div style="margin-top:1rem; text-align:center"><button class="btn btn-primary" onclick="imprimirRelatorio()">🖨️ Imprimir</button></div></div></div>
+<div id="modalCopiarPeriodo" class="modal"><div class="modal-content"><span class="close-modal" onclick="fecharModalCopiar()">&times;</span><div class="modal-header">📋 Copiar Período</div><div><div class="form-group"><label>Origem</label><input type="text" id="origemPeriodo" readonly style="background:#f0f0f0"></div><div class="form-group"><label>Destino</label><input type="month" id="destinoPeriodo" required></div><button class="btn btn-primary" id="confirmarCopiarPeriodoBtn">Confirmar</button></div></div></div>
+<div id="modalConfirmacao" class="modal"><div class="modal-content"><div class="modal-header">⚠️ Alterações não salvas</div><p>Você tem alterações não salvas. Deseja sair sem salvar?</p><div style="margin-top:1rem; text-align:right"><button class="btn btn-secondary" onclick="fecharModalConfirmacao(false)">Cancelar</button><button class="btn btn-danger" onclick="fecharModalConfirmacao(true)">Sair sem salvar</button></div></div></div>
+<div id="modalImportacao" class="modal"><div class="modal-content"><div class="modal-header">📥 Importação de Dados</div><div id="modalImportacaoConteudo"></div><div style="margin-top:1rem; text-align:right"><button class="btn btn-primary" id="confirmarImportacaoBtn">Confirmar Gravação</button><button class="btn btn-secondary" onclick="fecharModalImportacao()">Cancelar</button></div></div></div>
+<div id="modalEmpresa" class="modal"><div class="modal-content"><div class="modal-header" id="modalEmpresaTitle">➕ Nova Empresa</div><div id="modalEmpresaConteudo"></div><div style="margin-top:1rem; text-align:right"><button class="btn btn-primary" id="salvarEmpresaBtn">💾 Salvar</button><button class="btn btn-secondary" onclick="fecharModalEmpresa()">Cancelar</button></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+    // ==================== SISTEMA MULTIEMPRESA ====================
+    let empresas = [];
+    let empresaAtualId = null;
+    
+    // Dados da empresa atual
+    let colaboradores = [];
+    let funcoes = [];
+    let planoContas = [];
+    let mappingInfotipoFuncaoConta = [];
+    let infotiposPorPeriodo = new Map();
+    let processamentos = [];
+    let periodosEncerrados = new Set();
+    let periodosProcessados = new Set();
+    
+    let temAlteracoesNaoSalvas = false;
+    let pendingMenuChange = null;
+    let dadosImportadosTemp = null;
+    let tipoImportacaoAtual = null;
+    
+    const RUBRICAS_VENCIMENTO = ["Salario Base", "Subsidio transporte", "Subsidio alimentação", "Subsidio ferias", "Subsidio comunicação", "Retroativos", "Horas Extras"];
+    const RUBRICAS_DESCONTO = ["Falta injustificada", "Adiantamento", "Outros Descontos"];
+    const TODAS_RUBRICAS = [...RUBRICAS_VENCIMENTO, ...RUBRICAS_DESCONTO, "INSS 3%", "INSS Patronal 8%", "IRT"];
+    
+    const tabelaIRT = [
+        { desde: 0, ate: 150000, taxa: 0.00, parcelaFixa: 0, excesso: 0 },
+        { desde: 150000, ate: 200000, taxa: 0.16, parcelaFixa: 12500, excesso: 150000 },
+        { desde: 200000, ate: 300000, taxa: 0.18, parcelaFixa: 31250, excesso: 200000 },
+        { desde: 300000, ate: 500000, taxa: 0.19, parcelaFixa: 49250, excesso: 300000 },
+        { desde: 500000, ate: 1000000, taxa: 0.20, parcelaFixa: 87250, excesso: 500000 },
+        { desde: 1000000, ate: 1500000, taxa: 0.21, parcelaFixa: 187250, excesso: 1000000 },
+        { desde: 1500000, ate: 2000000, taxa: 0.22, parcelaFixa: 292250, excesso: 1500000 },
+        { desde: 2000000, ate: 2500000, taxa: 0.23, parcelaFixa: 402250, excesso: 2000000 },
+        { desde: 2500000, ate: 5000000, taxa: 0.24, parcelaFixa: 517250, excesso: 2500000 },
+        { desde: 5000000, ate: 10000000, taxa: 0.245, parcelaFixa: 1117250, excesso: 5000000 },
+        { desde: 10000000, ate: Infinity, taxa: 0.25, parcelaFixa: 2342250, excesso: 10000000 }
+    ];
+    
+    // Funções auxiliares
+    function formatNumber(value) {
+        if (value === undefined || value === null) return "0,00";
+        return value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    
+    function calcularIRT(base) { if(base<=0) return 0; for(let f of tabelaIRT) if(base>f.desde && (base<=f.ate||f.ate===Infinity)) { let ex=base-f.excesso; if(ex<0) ex=0; return f.parcelaFixa+(ex*f.taxa); } return 0; }
+    function calcularBaseINSS(rubricasVenc) { let base=0; for(let r of rubricasVenc) if(r.descricao!=="Subsidio ferias") base+=r.valor; return base; }
+    function calcularINSSColab(baseINSS) { return baseINSS * 0.03; }
+    function calcularEncargoPatronal(baseINSS) { return baseINSS * 0.08; }
+    function calcularBaseIRT(rubricasVenc, inssColab) {
+        let total=0, subAlim=0, subTrans=0;
+        for(let r of rubricasVenc) { total+=r.valor; if(r.descricao==="Subsidio alimentação") subAlim=r.valor; if(r.descricao==="Subsidio transporte") subTrans=r.valor; }
+        let deducao = Math.min(subAlim,30000) + Math.min(subTrans,30000);
+        return Math.max(0, total - inssColab - deducao);
+    }
+    
+    function processarRubricasComCalculos(rubricas) {
+        let vencimentos = rubricas.filter(r=>r.tipo==='vencimento');
+        let descontos = rubricas.filter(r=>r.tipo==='desconto');
+        let adiantamento = descontos.find(d=>d.descricao==="Adiantamento")?.valor || 0;
+        let totalVenc = vencimentos.reduce((s,r)=>s+r.valor,0);
+        let totalDesc = descontos.reduce((s,r)=>s+r.valor,0);
+        let baseINSS = calcularBaseINSS(vencimentos);
+        let inssColab = calcularINSSColab(baseINSS);
+        let baseIRT = calcularBaseIRT(vencimentos, inssColab);
+        let irt = calcularIRT(baseIRT);
+        let liquido = totalVenc - inssColab - irt - totalDesc;
+        let encargo = calcularEncargoPatronal(baseINSS);
+        return { totalVenc, totalDesc, baseINSS, inssColab, baseIRT, irt, liquido, encargo, vencimentos, descontos, adiantamento };
+    }
+    
+    function getFuncaoNome(id) { if(!id) return "N/A"; let f=funcoes.find(f=>f.id===id); return f?f.nome:"N/A"; }
+    function getContaDescricao(id) { let c=planoContas.find(c=>c.id===id); return c?`${c.numero} - ${c.descricao}`:"N/A"; }
+    
+    function marcarAlteracao() { temAlteracoesNaoSalvas = true; }
+    function salvarAlteracao() { temAlteracoesNaoSalvas = false; }
+    
+    // Salvar dados da empresa atual
+    function saveCurrentCompanyData() {
+        if (!empresaAtualId) return;
+        const empresaIndex = empresas.findIndex(e => e.id === empresaAtualId);
+        if (empresaIndex !== -1) {
+            empresas[empresaIndex].data = {
+                colaboradores: colaboradores,
+                funcoes: funcoes,
+                planoContas: planoContas,
+                mappingInfotipoFuncaoConta: mappingInfotipoFuncaoConta,
+                infotiposPorPeriodo: Array.from(infotiposPorPeriodo.entries()),
+                processamentos: processamentos,
+                periodosEncerrados: Array.from(periodosEncerrados),
+                periodosProcessados: Array.from(periodosProcessados)
+            };
+            saveAllCompaniesToLocalStorage();
+        }
+        salvarAlteracao();
+    }
+    
+    // Carregar dados da empresa selecionada
+    function loadCompanyData(empresaId) {
+        const empresa = empresas.find(e => e.id === empresaId);
+        if (!empresa) return false;
+        
+        empresaAtualId = empresaId;
+        
+        if (empresa.data) {
+            colaboradores = empresa.data.colaboradores || [];
+            funcoes = empresa.data.funcoes || getDefaultFuncoes();
+            planoContas = empresa.data.planoContas || getDefaultPlanoContas();
+            mappingInfotipoFuncaoConta = empresa.data.mappingInfotipoFuncaoConta || [];
+            processamentos = empresa.data.processamentos || [];
+            periodosEncerrados = new Set(empresa.data.periodosEncerrados || []);
+            periodosProcessados = new Set(empresa.data.periodosProcessados || []);
+            infotiposPorPeriodo = new Map();
+            if (empresa.data.infotiposPorPeriodo) {
+                for (let [k, v] of empresa.data.infotiposPorPeriodo) {
+                    infotiposPorPeriodo.set(k, new Map(v));
+                }
+            }
+        } else {
+            // Inicializar com dados padrão
+            colaboradores = getDefaultColaboradores();
+            funcoes = getDefaultFuncoes();
+            planoContas = getDefaultPlanoContas();
+            mappingInfotipoFuncaoConta = getDefaultMapping();
+            processamentos = [];
+            periodosEncerrados = new Set();
+            periodosProcessados = new Set();
+            infotiposPorPeriodo = new Map();
+            
+            // Salvar dados padrão
+            saveCurrentCompanyData();
+        }
+        
+        updateCompanyHeader(empresa);
+        atualizarTudo();
+        return true;
+    }
+    
+    function getDefaultColaboradores() {
+        return [
+            { id: 1, nome: "Adriano Santos", nif: "001234567", numInss: "INSS101", funcaoId: 1 },
+            { id: 2, nome: "Catarina Lopes", nif: "009876543", numInss: "INSS202", funcaoId: 5 }
+        ];
+    }
+    
+    function getDefaultFuncoes() {
+        return [
+            { id: 1, nome: "CANALIZADOR" }, { id: 2, nome: "AUXILIAR TÉCNICO" }, { id: 3, nome: "AUXILIAR DE LIMPEZA" },
+            { id: 4, nome: "LAVADEIRA" }, { id: 5, nome: "ASSISTENTE COMERCIAL" }, { id: 6, nome: "RECEPCIONISTA" },
+            { id: 7, nome: "GOVERNANTA" }, { id: 8, nome: "AUXILIAR" }, { id: 9, nome: "ENGOMADOR MANUAL" },
+            { id: 10, nome: "ASSISTENTE ADMINISTRATIVO" }, { id: 11, nome: "RESPONSÁVEL" }
+        ];
+    }
+    
+    function getDefaultPlanoContas() {
+        return [
+            { id: 1, numero: "61111", descricao: "Salários e Ordenados", tipo: "M" },
+            { id: 2, numero: "61212", descricao: "Subsídio Transporte", tipo: "M" },
+            { id: 3, numero: "61313", descricao: "Subsídio Alimentação", tipo: "M" },
+            { id: 4, numero: "61414", descricao: "Descontos", tipo: "M" },
+            { id: 5, numero: "61515", descricao: "INSS 3%", tipo: "M" },
+            { id: 6, numero: "61616", descricao: "INSS Patronal 8%", tipo: "M" },
+            { id: 7, numero: "61717", descricao: "IRT", tipo: "M" }
+        ];
+    }
+    
+    function getDefaultMapping() {
+        return [
+            { id: 100, infotipo: "Salario Base", funcaoId: 1, contaId: 1, movimento: "debito" },
+            { id: 101, infotipo: "INSS 3%", funcaoId: null, contaId: 5, movimento: "credito" },
+            { id: 102, infotipo: "INSS Patronal 8%", funcaoId: null, contaId: 6, movimento: "debito" },
+            { id: 103, infotipo: "IRT", funcaoId: null, contaId: 7, movimento: "credito" }
+        ];
+    }
+    
+    function updateCompanyHeader(empresa) {
+        document.getElementById('empresaNomeHeader').innerText = empresa.nome || "WSTB";
+        document.getElementById('empresaNifHeader').innerText = empresa.nif || "---";
+        document.getElementById('empresaEnderecoHeader').innerText = empresa.endereco || "---";
+        document.getElementById('empresaTelefonesHeader').innerText = empresa.telefones || "---";
+        document.getElementById('empresaEmailHeader').innerText = empresa.email || "---";
+        document.getElementById('empresaNomeTop').innerText = empresa.nome?.substring(0, 30) || "WSTB";
+        document.getElementById('empresaNifTop').innerText = empresa.nif || "---";
+        document.getElementById('sidebarEmpresaNome').innerText = empresa.nome?.substring(0, 20) || "WSTB";
+    }
+    
+    // Salvar todas empresas no localStorage
+    function saveAllCompaniesToLocalStorage() {
+        const companiesToSave = empresas.map(emp => ({
+            id: emp.id,
+            nome: emp.nome,
+            nif: emp.nif,
+            endereco: emp.endereco,
+            telefones: emp.telefones,
+            email: emp.email,
+            data: emp.data
+        }));
+        localStorage.setItem('wstb_multiempresa', JSON.stringify(companiesToSave));
+    }
+    
+    // Carregar todas empresas do localStorage
+    function loadAllCompaniesFromLocalStorage() {
+        const saved = localStorage.getItem('wstb_multiempresa');
+        if (saved) {
+            empresas = JSON.parse(saved);
+        }
+        
+        if (!empresas || empresas.length === 0) {
+            // Criar empresa padrão
+            empresas = [{
+                id: Date.now(),
+                nome: "WSTB - PRESTAÇÃO DE SERVIÇOS (SU), LDA",
+                nif: "5001440276",
+                endereco: "Rua 85, Lote nº 653C, Bairro Patriota, Talatona, Luanda",
+                telefones: "(+244) 925694460 / 930976239 / 930976241",
+                email: "lar04palmeiras@gmail.com",
+                data: null
+            }];
+            saveAllCompaniesToLocalStorage();
+        }
+        
+        // Selecionar primeira empresa ou última usada
+        const lastCompany = localStorage.getItem('wstb_last_company');
+        let empresaToLoad = empresas.find(e => e.id == lastCompany);
+        if (!empresaToLoad) empresaToLoad = empresas[0];
+        
+        loadCompanyData(empresaToLoad.id);
+        updateEmpresaSelect();
+    }
+    
+    function updateEmpresaSelect() {
+        const select = document.getElementById('empresaSelect');
+        select.innerHTML = empresas.map(emp => `<option value="${emp.id}" ${emp.id === empresaAtualId ? 'selected' : ''}>${emp.nome}</option>`).join('');
+        renderizarListaEmpresas();
+    }
+    
+    function renderizarListaEmpresas() {
+        const container = document.getElementById('listaEmpresasContainer');
+        if (!container) return;
+        
+        container.innerHTML = empresas.map(emp => `
+            <div class="empresa-card ${emp.id === empresaAtualId ? 'active' : ''}">
+                <div>
+                    <strong>${emp.nome}</strong><br>
+                    <small>NIF: ${emp.nif}</small><br>
+                    <small>${emp.endereco?.substring(0, 50)}...</small>
+                </div>
+                <div>
+                    <button class="btn btn-info btn-sm" onclick="selecionarEmpresa(${emp.id})">🔍 Selecionar</button>
+                    <button class="btn btn-warning btn-sm" onclick="editarEmpresaModal(${emp.id})">✏️</button>
+                    <button class="btn btn-danger btn-sm" onclick="excluirEmpresaConfirm(${emp.id})">🗑️</button>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    window.selecionarEmpresa = function(id) {
+        if (temAlteracoesNaoSalvas) {
+            if (confirm("Há alterações não salvas. Deseja trocar de empresa mesmo assim?")) {
+                saveCurrentCompanyData();
+                loadCompanyData(id);
+                updateEmpresaSelect();
+                mudarMenu('dashboard');
+            }
+        } else {
+            saveCurrentCompanyData();
+            loadCompanyData(id);
+            updateEmpresaSelect();
+            mudarMenu('dashboard');
+        }
+    };
+    
+    function abrirModalNovaEmpresa() {
+        document.getElementById('modalEmpresaTitle').innerHTML = '➕ Nova Empresa';
+        document.getElementById('modalEmpresaConteudo').innerHTML = `
+            <div class="form-group"><label>Nome da Empresa *</label><input type="text" id="empresaNome" placeholder="Nome completo"></div>
+            <div class="form-group"><label>NIF *</label><input type="text" id="empresaNif" placeholder="Número de identificação fiscal"></div>
+            <div class="form-group"><label>Endereço</label><textarea id="empresaEndereco" rows="2" placeholder="Endereço completo"></textarea></div>
+            <div class="form-group"><label>Telefones</label><input type="text" id="empresaTelefones" placeholder="Telefones de contato"></div>
+            <div class="form-group"><label>Email</label><input type="email" id="empresaEmail" placeholder="Email"></div>
+        `;
+        document.getElementById('modalEmpresa').style.display = 'flex';
+        window.editandoEmpresaId = null;
+    }
+    
+    function editarEmpresaModal(id) {
+        const emp = empresas.find(e => e.id === id);
+        if (!emp) return;
+        
+        document.getElementById('modalEmpresaTitle').innerHTML = '✏️ Editar Empresa';
+        document.getElementById('modalEmpresaConteudo').innerHTML = `
+            <div class="form-group"><label>Nome da Empresa *</label><input type="text" id="empresaNome" value="${emp.nome.replace(/"/g, '&quot;')}"></div>
+            <div class="form-group"><label>NIF *</label><input type="text" id="empresaNif" value="${emp.nif || ''}"></div>
+            <div class="form-group"><label>Endereço</label><textarea id="empresaEndereco" rows="2">${emp.endereco || ''}</textarea></div>
+            <div class="form-group"><label>Telefones</label><input type="text" id="empresaTelefones" value="${emp.telefones || ''}"></div>
+            <div class="form-group"><label>Email</label><input type="email" id="empresaEmail" value="${emp.email || ''}"></div>
+        `;
+        document.getElementById('modalEmpresa').style.display = 'flex';
+        window.editandoEmpresaId = id;
+    }
+    
+    function fecharModalEmpresa() {
+        document.getElementById('modalEmpresa').style.display = 'none';
+        window.editandoEmpresaId = null;
+    }
+    
+    document.getElementById('salvarEmpresaBtn')?.addEventListener('click', () => {
+        const nome = document.getElementById('empresaNome')?.value.trim();
+        const nif = document.getElementById('empresaNif')?.value.trim();
+        if (!nome || !nif) {
+            alert("Nome e NIF são obrigatórios!");
+            return;
+        }
+        
+        const empresaData = {
+            nome: nome,
+            nif: nif,
+            endereco: document.getElementById('empresaEndereco')?.value || "",
+            telefones: document.getElementById('empresaTelefones')?.value || "",
+            email: document.getElementById('empresaEmail')?.value || ""
+        };
+        
+        if (window.editandoEmpresaId) {
+            // Editar
+            const index = empresas.findIndex(e => e.id === window.editandoEmpresaId);
+            if (index !== -1) {
+                empresas[index] = { ...empresas[index], ...empresaData };
+                if (empresaAtualId === window.editandoEmpresaId) {
+                    updateCompanyHeader(empresas[index]);
+                }
+            }
+        } else {
+            // Nova empresa
+            const newId = Date.now();
+            empresas.push({
+                id: newId,
+                ...empresaData,
+                data: null
+            });
+        }
+        
+        saveAllCompaniesToLocalStorage();
+        updateEmpresaSelect();
+        fecharModalEmpresa();
+        alert(window.editandoEmpresaId ? "Empresa atualizada!" : "Empresa criada com sucesso!");
+    });
+    
+    window.excluirEmpresaConfirm = function(id) {
+        if (empresas.length === 1) {
+            alert("Não é possível excluir a única empresa. Crie outra empresa primeiro.");
+            return;
+        }
+        
+        if (confirm("Tem certeza que deseja excluir esta empresa? Todos os dados serão perdidos!")) {
+            const index = empresas.findIndex(e => e.id === id);
+            if (index !== -1) {
+                empresas.splice(index, 1);
+                
+                if (empresaAtualId === id) {
+                    // Mudar para a primeira empresa disponível
+                    const newCurrent = empresas[0];
+                    if (newCurrent) {
+                        loadCompanyData(newCurrent.id);
+                    }
+                }
+                
+                saveAllCompaniesToLocalStorage();
+                updateEmpresaSelect();
+                alert("Empresa excluída!");
+            }
+        }
+    };
+    
+    // Funções de UI
+    function showProgress(elementId, current, total) {
+        let progressDiv = document.getElementById(elementId);
+        if(progressDiv) {
+            progressDiv.classList.remove('hidden');
+            let percent = (current / total) * 100;
+            progressDiv.querySelector('.progress-fill').style.width = percent + '%';
+            progressDiv.querySelector('.progress-fill').innerText = Math.round(percent) + '%';
+            if(current === total) setTimeout(() => progressDiv.classList.add('hidden'), 1000);
+        }
+    }
+    
+    function showErrors(elementId, errors) {
+        let errorDiv = document.getElementById(elementId);
+        if(errorDiv && errors.length > 0) {
+            errorDiv.classList.remove('hidden');
+            errorDiv.innerHTML = '<strong>❌ Erros encontrados:</strong><br>' + errors.map(e => `• ${e}`).join('<br>');
+            setTimeout(() => errorDiv.classList.add('hidden'), 5000);
+        }
+    }
+    
+    function exportToExcel(data, filename, headers) {
+        const wsData = [headers, ...data];
+        const ws = XLSX.utils.aoa_to_sheet(wsData);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+        XLSX.writeFile(wb, `${filename}.xlsx`);
+    }
+    
+    function importFromExcel(file, callback, progressId, errorId) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const sheet = workbook.Sheets[workbook.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+            callback(rows, progressId, errorId);
+        };
+        reader.readAsArrayBuffer(file);
+    }
+    
+    function atualizarLinkPowerBI() {
+        let data = { colaboradores, funcoes, planoContas, mappingInfotipoFuncaoConta, processamentos };
+        let jsonStr = JSON.stringify(data);
+        let blob = new Blob([jsonStr], {type: "application/json"});
+        let url = URL.createObjectURL(blob);
+        let linkElem = document.getElementById('powerBiLink');
+        if(linkElem) {
+            linkElem.innerHTML = url;
+            linkElem.style.wordBreak = 'break-all';
+            linkElem.style.fontSize = '0.7rem';
+        }
+        window.powerBiUrl = url;
+    }
+    
+    function toggleCardBody(header) {
+        let body = header.nextElementSibling;
+        if(body) {
+            body.classList.toggle('collapsed');
+            let icon = header.querySelector('.toggle-icon');
+            if(icon) icon.innerHTML = body.classList.contains('collapsed') ? '▶' : '▼';
+        }
+    }
+    
+    function toggleSubmenu(title) {
+        let body = title.nextElementSibling;
+        if(body) {
+            body.classList.toggle('collapsed');
+            title.innerHTML = title.innerHTML.replace('▼', '▶').replace('▶', '▼');
+        }
+    }
+    
+    function fecharModalConfirmacao(sair) {
+        document.getElementById('modalConfirmacao').style.display = 'none';
+        if(sair && pendingMenuChange) {
+            temAlteracoesNaoSalvas = false;
+            pendingMenuChange();
+            pendingMenuChange = null;
+        }
+    }
+    
+    function fecharModalImportacao() {
+        document.getElementById('modalImportacao').style.display = 'none';
+        dadosImportadosTemp = null;
+        tipoImportacaoAtual = null;
+    }
+    
+    // ==================== FUNÇÕES PRINCIPAIS ====================
+    
+    function renderizarColaboradores() {
+        let tbody=document.getElementById('colabTableBody');
+        if(!colaboradores.length){ tbody.innerHTML='<tr><td colspan="6">Nenhum</td></tr>'; return; }
+        tbody.innerHTML='';
+        colaboradores.forEach(col=>{
+            let row=tbody.insertRow();
+            row.insertCell(0).innerHTML=`<input type="checkbox" class="select-colab-cb" data-id="${col.id}">`;
+            row.insertCell(1).innerHTML=col.nome;
+            row.insertCell(2).innerHTML=col.nif;
+            row.insertCell(3).innerHTML=col.numInss;
+            row.insertCell(4).innerHTML=getFuncaoNome(col.funcaoId);
+            row.insertCell(5).innerHTML=`<button class="btn btn-secondary btn-sm" onclick="editarColab(${col.id})">✏️</button> <button class="btn btn-danger btn-sm" onclick="excluirColab(${col.id})">🗑️</button>`;
+        });
+        atualizarBotoesExclusaoMassa();
+    }
+    
+    function atualizarBotoesExclusaoMassa(){
+        let selecionados = document.querySelectorAll('.select-colab-cb:checked').length;
+        let btn = document.getElementById('excluirMassaColabBtn');
+        if(btn) btn.style.display = selecionados > 0 ? 'inline-block' : 'none';
+    }
+    
+    function excluirSelecionadosMassa(){
+        let ids = [...document.querySelectorAll('.select-colab-cb:checked')].map(cb => parseInt(cb.dataset.id));
+        if(ids.length === 0) return;
+        if(confirm(`Excluir ${ids.length} colaborador(es)?`)){
+            colaboradores = colaboradores.filter(c => !ids.includes(c.id));
+            for(let [periodo, map] of infotiposPorPeriodo) ids.forEach(id => map.delete(id));
+            saveCurrentCompanyData();
+            renderizarColaboradores();
+            popularSelects();
+            popularSelectsFuncao();
+            renderizarAssociacoes();
+            atualizarDashboard();
+            marcarAlteracao();
+        }
+    }
+    
+    window.editarColab=function(id){ let c=colaboradores.find(c=>c.id===id); if(c){ c.nome=prompt("Nome",c.nome)||c.nome; saveCurrentCompanyData(); renderizarColaboradores(); marcarAlteracao(); } };
+    window.excluirColab=function(id){ if(confirm("Excluir?")){ colaboradores=colaboradores.filter(c=>c.id!==id); saveCurrentCompanyData(); renderizarColaboradores(); popularSelects(); atualizarDashboard(); marcarAlteracao(); } };
+    
+    function renderizarFuncoes(){ 
+        let tbody=document.getElementById('funcoesTableBody');
+        tbody.innerHTML='';
+        funcoes.forEach(f=>{
+            let row=tbody.insertRow();
+            row.insertCell(0).innerHTML=f.id;
+            row.insertCell(1).innerHTML=f.nome;
+            row.insertCell(2).innerHTML=`<button class="btn btn-danger btn-sm" onclick="excluirFuncao(${f.id})">🗑️</button>`;
+        });
+    }
+    window.excluirFuncao=function(id){ if(confirm("Excluir?")){ funcoes=funcoes.filter(f=>f.id!==id); saveCurrentCompanyData(); renderizarFuncoes(); atualizarDashboard(); marcarAlteracao(); } };
+    
+    function renderizarPlanoContas(){
+        let tbody=document.getElementById('planoContasBody');
+        tbody.innerHTML='';
+        planoContas.forEach(conta=>{
+            let row=tbody.insertRow();
+            row.insertCell(0).innerHTML=conta.numero;
+            row.insertCell(1).innerHTML=conta.descricao;
+            row.insertCell(2).innerHTML=conta.tipo==='M'?'Movimento':'Totalizadora';
+            row.insertCell(3).innerHTML=`<button class="btn btn-danger btn-sm" onclick="excluirConta(${conta.id})">🗑️</button>`;
+        });
+    }
+    window.excluirConta=function(id){ if(confirm("Excluir?")){ planoContas=planoContas.filter(c=>c.id!==id); saveCurrentCompanyData(); renderizarPlanoContas(); marcarAlteracao(); } };
+    
+    function popularSelectsFuncao(){ 
+        let selColab=document.getElementById('selectColabFuncao'); if(selColab){ selColab.innerHTML='<option value="">Selecione</option>'; colaboradores.forEach(c=>selColab.innerHTML+=`<option value="${c.id}">${c.nome}</option>`); }
+        let selFuncao=document.getElementById('selectFuncaoAssociar'); if(selFuncao){ selFuncao.innerHTML=''; funcoes.forEach(f=>selFuncao.innerHTML+=`<option value="${f.id}">${f.nome}</option>`); }
+    }
+    
+    function renderizarAssociacoes(){ 
+        let html='<table class="excel-table"><thead><tr><th>Colaborador</th><th>Função</th></tr></thead><tbody>'; 
+        colaboradores.forEach(c=>{ html+=`<tr><td colspan="2">${c.nome} - ${getFuncaoNome(c.funcaoId)}</td></tr>`; }); 
+        html+='</tbody></table>'; 
+        document.getElementById('listaAssociacoes').innerHTML=html; 
+    }
+    
+    document.getElementById('associarFuncaoBtn')?.addEventListener('click',()=>{ 
+        let colId=document.getElementById('selectColabFuncao').value; 
+        let funcId=document.getElementById('selectFuncaoAssociar').value; 
+        if(colId && funcId){ 
+            let col=colaboradores.find(c=>c.id==colId); 
+            if(col){ col.funcaoId=parseInt(funcId); saveCurrentCompanyData(); renderizarColaboradores(); renderizarAssociacoes(); alert("Associado!"); marcarAlteracao(); } 
+        } else alert("Selecione!"); 
+    });
+    
+    function popularSelectsMapping(){
+        let selInfotipo = document.getElementById('selectInfotipoMapping');
+        selInfotipo.innerHTML = '<option value="">Selecione</option>' + TODAS_RUBRICAS.map(r=>`<option value="${r}">${r}</option>`).join('');
+        let selFuncao = document.getElementById('selectFuncaoMapping');
+        selFuncao.innerHTML = '<option value="">Geral</option>' + funcoes.map(f=>`<option value="${f.id}">${f.nome}</option>`).join('');
+        let selConta = document.getElementById('selectContaMapping');
+        selConta.innerHTML = '<option value="">Selecione</option>' + planoContas.map(c=>`<option value="${c.id}">${c.numero} - ${c.descricao}</option>`).join('');
+    }
+    
+    function renderizarMapping(){
+        let tbody=document.getElementById('mappingBody');
+        tbody.innerHTML='';
+        mappingInfotipoFuncaoConta.forEach(map=>{
+            let funcao = funcoes.find(f=>f.id===map.funcaoId);
+            let row=tbody.insertRow();
+            row.insertCell(0).innerHTML=map.infotipo;
+            row.insertCell(1).innerHTML=funcao?funcao.nome:'Geral';
+            row.insertCell(2).innerHTML=getContaDescricao(map.contaId);
+            row.insertCell(3).innerHTML=map.movimento === 'debito' ? '💳 Débito' : '💰 Crédito';
+            row.insertCell(4).innerHTML=`<button class="btn btn-danger btn-sm" onclick="excluirMapping(${map.id})">🗑️</button>`;
+        });
+    }
+    window.excluirMapping=function(id){ mappingInfotipoFuncaoConta=mappingInfotipoFuncaoConta.filter(m=>m.id!==id); saveCurrentCompanyData(); renderizarMapping(); marcarAlteracao(); };
+    
+    document.getElementById('novoMappingBtn')?.addEventListener('click',()=>{
+        let infotipo = document.getElementById('selectInfotipoMapping').value;
+        let funcaoId = document.getElementById('selectFuncaoMapping').value;
+        let contaId = document.getElementById('selectContaMapping').value;
+        let movimento = document.getElementById('selectMovimentoMapping').value;
+        if(!infotipo || !contaId){ alert("Preencha todos!"); return; }
+        let fId = funcaoId ? parseInt(funcaoId) : null;
+        mappingInfotipoFuncaoConta.push({ id:Date.now(), infotipo, funcaoId:fId, contaId:parseInt(contaId), movimento });
+        saveCurrentCompanyData();
+        renderizarMapping();
+        alert("Mapping adicionado!");
+        marcarAlteracao();
+    });
+    
+    function popularSelects(){ 
+        let sel=document.getElementById('selectColabInfotipo'); 
+        if(sel){ sel.innerHTML='<option value="">Selecione</option>'; colaboradores.forEach(c=>sel.innerHTML+=`<option value="${c.id}">${c.nome}</option>`); }
+    }
+    
+    function atualizarDropdownRubricasItem(selectElement) { 
+        let tipo = selectElement.parentElement.querySelector('.tipoRubricaItem').value; 
+        let select = selectElement; 
+        let lista = tipo === 'vencimento' ? RUBRICAS_VENCIMENTO : RUBRICAS_DESCONTO; 
+        select.innerHTML = lista.map(r=>`<option value="${r}">${r}</option>`).join(''); 
+    }
+    
+    function adicionarLinhaRubrica() { 
+        let container = document.getElementById('rubricasContainer'); 
+        let novaLinha = document.createElement('div'); 
+        novaLinha.className = 'rubrica-linha'; 
+        novaLinha.innerHTML = `<select class="tipoRubricaItem"><option value="vencimento">Vencimento (+)</option><option value="desconto">Desconto (-)</option></select>
+            <select class="descRubricaItem"></select>
+            <input type="number" class="valorRubricaItem" placeholder="Valor">
+            <button class="btn btn-danger btn-sm removerRubricaBtn">🗑️</button>`; 
+        let tipoSelect = novaLinha.querySelector('.tipoRubricaItem'); 
+        let descSelect = novaLinha.querySelector('.descRubricaItem'); 
+        tipoSelect.addEventListener('change', () => atualizarDropdownRubricasItem(descSelect)); 
+        atualizarDropdownRubricasItem(descSelect); 
+        novaLinha.querySelector('.removerRubricaBtn').addEventListener('click', () => novaLinha.remove()); 
+        container.appendChild(novaLinha); 
+    }
+    
+    function podeEditarPeriodo(periodo){ return !periodosEncerrados.has(periodo) && !periodosProcessados.has(periodo); }
+    
+    function carregarInfotiposParaPeriodo(periodo){
+        if(!periodo) return;
+        document.getElementById('periodoDisplay').innerText = periodo;
+        let podeEditar = podeEditarPeriodo(periodo);
+        let infoDiv = document.getElementById('infoPeriodoStatus');
+        if(!podeEditar){
+            infoDiv.innerHTML = periodosProcessados.has(periodo) ? '⚠️ Período PROCESSADO - apenas consulta' : '⚠️ Período ENCERRADO - apenas consulta';
+            infoDiv.classList.remove('hidden');
+        } else {
+            infoDiv.classList.add('hidden');
+        }
+        
+        let mapColab = infotiposPorPeriodo.get(periodo) || new Map();
+        
+        let todasColunasBase = ["Colaborador", "Função"];
+        let rubricasComMovimento = new Set();
+        for(let [colId, data] of mapColab){
+            let rubricas = data.rubricas || data;
+            rubricas.forEach(r => rubricasComMovimento.add(r.descricao));
+        }
+        
+        let rubricasVencOrdenadas = RUBRICAS_VENCIMENTO.filter(r => rubricasComMovimento.has(r));
+        let rubricasDescOrdenadas = ["INSS 3%", "IRT"].filter(r => rubricasComMovimento.has(r));
+        let adiantamentoDesc = ["Adiantamento"].filter(r => rubricasComMovimento.has(r));
+        let outrosDescontos = RUBRICAS_DESCONTO.filter(r => r !== "Adiantamento" && rubricasComMovimento.has(r));
+        let colunasDinamicas = [...rubricasVencOrdenadas, ...rubricasDescOrdenadas, ...adiantamentoDesc, ...outrosDescontos];
+        
+        let colunasFixas = ["Total Vencimentos", "Total Descontos", "Base INSS", "INSS 3%", "Base IRT", "IRT", "Líquido", "Encargo 8%", "Estado", "Ações"];
+        let todasColunas = [...todasColunasBase, ...colunasDinamicas, ...colunasFixas];
+        
+        let thead = document.getElementById('infotiposTableHead');
+        thead.innerHTML = '<tr>' + todasColunas.map(c => `<th>${c}</th>`).join('') + '</tr>';
+        
+        let tbody = document.getElementById('tabelaInfotiposBody');
+        tbody.innerHTML = '';
+        
+        let totais = { totalVenc: 0, totalDesc: 0, baseINSS: 0, inssColab: 0, baseIRT: 0, irt: 0, liquido: 0, encargo: 0 };
+        let numRegistros = 0;
+        
+        for(let [colId, data] of mapColab){
+            let col = colaboradores.find(c=>c.id===colId);
+            if(!col) continue;
+            let rubricas = data.rubricas || data;
+            let estado = data.estado || "edicao";
+            if(periodosProcessados.has(periodo)) estado = "processado";
+            let calc = processarRubricasComCalculos(rubricas);
+            
+            totais.totalVenc += calc.totalVenc;
+            totais.totalDesc += calc.totalDesc;
+            totais.baseINSS += calc.baseINSS;
+            totais.inssColab += calc.inssColab;
+            totais.baseIRT += calc.baseIRT;
+            totais.irt += calc.irt;
+            totais.liquido += calc.liquido;
+            totais.encargo += calc.encargo;
+            numRegistros++;
+            
+            let rubricasMap = new Map();
+            rubricas.forEach(r => rubricasMap.set(r.descricao, { valor: r.valor, tipo: r.tipo }));
+            
+            let row = tbody.insertRow();
+            row.insertCell().innerHTML = col.nome;
+            row.insertCell().innerHTML = getFuncaoNome(col.funcaoId);
+            for(let rubNome of colunasDinamicas){
+                let rubData = rubricasMap.get(rubNome);
+                if(rubData && rubData.valor > 0){
+                    let sinal = rubData.tipo === 'vencimento' ? '+' : '-';
+                    row.insertCell().innerHTML = `${sinal} ${formatNumber(rubData.valor)}`;
+                    row.lastChild.className = 'text-right';
+                } else {
+                    row.insertCell().innerHTML = '-';
+                    row.lastChild.className = 'text-right';
+                }
+            }
+            row.insertCell().innerHTML = formatNumber(calc.totalVenc);
+            row.lastChild.className = 'text-right';
+            row.insertCell().innerHTML = formatNumber(calc.totalDesc);
+            row.lastChild.className = 'text-right';
+            row.insertCell().innerHTML = formatNumber(calc.baseINSS);
+            row.lastChild.className = 'text-right';
+            row.insertCell().innerHTML = formatNumber(calc.inssColab);
+            row.lastChild.className = 'text-right';
+            row.insertCell().innerHTML = formatNumber(calc.baseIRT);
+            row.lastChild.className = 'text-right';
+            row.insertCell().innerHTML = formatNumber(calc.irt);
+            row.lastChild.className = 'text-right';
+            row.insertCell().innerHTML = `<strong>${formatNumber(calc.liquido)}</strong>`;
+            row.lastChild.className = 'text-right';
+            row.insertCell().innerHTML = formatNumber(calc.encargo);
+            row.lastChild.className = 'text-right';
+            
+            let estadoTexto = estado === 'edicao' ? '✏️ Edição' : (estado === 'gravado' ? '💾 Gravado' : '✅ Processado');
+            row.insertCell().innerHTML = `<span class="status-${estado}">${estadoTexto}</span>`;
+            
+            let acoes = podeEditar && estado !== 'processado' ? `<span class="acao-icon" onclick="excluirColaboradorPeriodo('${periodo}',${colId})">🗑️</span>` : '<span class="badge">Bloqueado</span>';
+            row.insertCell().innerHTML = acoes;
+        }
+        if(mapColab.size === 0){
+            tbody.innerHTML = '<tr><td colspan="'+todasColunas.length+'">Nenhum registro</td></tr>';
+        } else {
+            let totalRow = tbody.insertRow();
+            totalRow.classList.add('total-row');
+            for(let i = 0; i < todasColunas.length; i++) {
+                let cell = totalRow.insertCell();
+                if(i === 0) {
+                    cell.innerHTML = `TOTAL (${numRegistros} registros)`;
+                    cell.style.fontWeight = 'bold';
+                } else if(i === 1) {
+                    cell.innerHTML = '';
+                } else if(colunasDinamicas.includes(todasColunas[i])) {
+                    cell.innerHTML = '';
+                } else if(todasColunas[i] === "Total Vencimentos") {
+                    cell.innerHTML = formatNumber(totais.totalVenc);
+                    cell.className = 'text-right';
+                    cell.style.fontWeight = 'bold';
+                } else if(todasColunas[i] === "Total Descontos") {
+                    cell.innerHTML = formatNumber(totais.totalDesc);
+                    cell.className = 'text-right';
+                    cell.style.fontWeight = 'bold';
+                } else if(todasColunas[i] === "Base INSS") {
+                    cell.innerHTML = formatNumber(totais.baseINSS);
+                    cell.className = 'text-right';
+                    cell.style.fontWeight = 'bold';
+                } else if(todasColunas[i] === "INSS 3%") {
+                    cell.innerHTML = formatNumber(totais.inssColab);
+                    cell.className = 'text-right';
+                    cell.style.fontWeight = 'bold';
+                } else if(todasColunas[i] === "Base IRT") {
+                    cell.innerHTML = formatNumber(totais.baseIRT);
+                    cell.className = 'text-right';
+                    cell.style.fontWeight = 'bold';
+                } else if(todasColunas[i] === "IRT") {
+                    cell.innerHTML = formatNumber(totais.irt);
+                    cell.className = 'text-right';
+                    cell.style.fontWeight = 'bold';
+                } else if(todasColunas[i] === "Líquido") {
+                    cell.innerHTML = formatNumber(totais.liquido);
+                    cell.className = 'text-right';
+                    cell.style.fontWeight = 'bold';
+                } else if(todasColunas[i] === "Encargo 8%") {
+                    cell.innerHTML = formatNumber(totais.encargo);
+                    cell.className = 'text-right';
+                    cell.style.fontWeight = 'bold';
+                } else {
+                    cell.innerHTML = '';
+                }
+            }
+        }
+    }
+    
+    window.excluirColaboradorPeriodo = function(periodo, colId){ if(confirm("Excluir?")){ let map=infotiposPorPeriodo.get(periodo); if(map) map.delete(colId); saveCurrentCompanyData(); carregarInfotiposParaPeriodo(periodo); marcarAlteracao(); } };
+    
+    document.getElementById('adicionarInfotipoMassaBtn')?.addEventListener('click',()=>{
+        let periodo = document.getElementById('periodoInfotipo').value;
+        if(!periodo){ alert("Defina o período"); return; }
+        if(!podeEditarPeriodo(periodo)){ alert("Período encerrado/processado!"); return; }
+        let colId = document.getElementById('selectColabInfotipo').value;
+        if(!colId){ alert("Selecione colaborador"); return; }
+        
+        let rubricas = [];
+        document.querySelectorAll('#rubricasContainer .rubrica-linha').forEach(item=>{
+            let tipo = item.querySelector('.tipoRubricaItem').value;
+            let desc = item.querySelector('.descRubricaItem').value;
+            let valor = parseFloat(item.querySelector('.valorRubricaItem').value);
+            if(valor > 0) rubricas.push({ tipo, descricao: desc, valor });
+        });
+        if(rubricas.length === 0){ alert("Adicione rubricas"); return; }
+        
+        if(!infotiposPorPeriodo.has(periodo)) infotiposPorPeriodo.set(periodo, new Map());
+        infotiposPorPeriodo.get(periodo).set(parseInt(colId), { rubricas, estado: "edicao" });
+        saveCurrentCompanyData();
+        carregarInfotiposParaPeriodo(periodo);
+        alert("Adicionado!");
+        marcarAlteracao();
+    });
+    
+    document.getElementById('encerrarPeriodoBtn')?.addEventListener('click',()=>{
+        let periodo = document.getElementById('periodoInfotipo').value;
+        if(periodo && confirm(`Encerrar ${periodo}?`)){ periodosEncerrados.add(periodo); saveCurrentCompanyData(); carregarInfotiposParaPeriodo(periodo); alert("Encerrado!"); marcarAlteracao(); }
+    });
+    
+    document.getElementById('gravarInfotiposBtn')?.addEventListener('click',()=>{
+        let periodo = document.getElementById('periodoInfotipo').value;
+        if(!periodo){ alert("Selecione período"); return; }
+        let mapColab = infotiposPorPeriodo.get(periodo);
+        if(mapColab){
+            for(let [colId, data] of mapColab){
+                if(data.estado === "edicao") mapColab.set(colId, { rubricas: data.rubricas || data, estado: "gravado" });
+            }
+        }
+        saveCurrentCompanyData();
+        alert("Gravado!");
+        carregarInfotiposParaPeriodo(periodo);
+        marcarAlteracao();
+    });
+    
+    document.getElementById('consultarPeriodoBtn')?.addEventListener('click',()=>{
+        let periodo = document.getElementById('periodoInfotipo').value;
+        if(periodo) carregarInfotiposParaPeriodo(periodo);
+    });
+    
+    document.getElementById('downloadInfotiposExcelBtn')?.addEventListener('click', () => {
+        let periodo = document.getElementById('periodoDisplay').innerText;
+        if(!periodo || periodo === '---') { alert("Selecione um período primeiro!"); return; }
+        let mapColab = infotiposPorPeriodo.get(periodo);
+        if(!mapColab || mapColab.size === 0) { alert("Nenhum dado para exportar!"); return; }
+        
+        let dadosExcel = [];
+        let cabecalhos = ["Período", "Colaborador", "Função", "Rubrica", "Tipo", "Valor (Kz)"];
+        
+        for(let [colId, data] of mapColab){
+            let col = colaboradores.find(c=>c.id===colId);
+            let rubricas = data.rubricas || data;
+            rubricas.forEach(rub => {
+                dadosExcel.push([periodo, col?.nome || "", getFuncaoNome(col?.funcaoId), rub.descricao, rub.tipo === 'vencimento' ? 'Vencimento' : 'Desconto', rub.valor]);
+            });
+        }
+        
+        const wsData = [cabecalhos, ...dadosExcel];
+        const ws = XLSX.utils.aoa_to_sheet(wsData);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Infotipos');
+        XLSX.writeFile(wb, `infotipos_${periodo}.xlsx`);
+    });
+    
+    document.getElementById('apagarInfotipoMassaBtn')?.addEventListener('click', () => {
+        let periodo = document.getElementById('periodoInfotipo').value;
+        if(!periodo) { alert("Selecione um período primeiro!"); return; }
+        if(!podeEditarPeriodo(periodo)) { alert("Período encerrado/processado! Não é possível apagar."); return; }
+        let mapColab = infotiposPorPeriodo.get(periodo);
+        if(!mapColab || mapColab.size === 0) { alert("Nenhum infotipo para apagar neste período!"); return; }
+        if(confirm(`⚠️ Tem certeza que deseja APAGAR TODOS os infotipos do período ${periodo}? Esta ação é irreversível!`)){
+            infotiposPorPeriodo.delete(periodo);
+            saveCurrentCompanyData();
+            carregarInfotiposParaPeriodo(periodo);
+            alert(`Todos os infotipos do período ${periodo} foram apagados!`);
+            marcarAlteracao();
+        }
+    });
+    
+    let periodoOrigemCopiar = null;
+    document.getElementById('copiarPeriodoBtn')?.addEventListener('click',()=>{
+        let periodo = document.getElementById('periodoInfotipo').value;
+        if(!periodo){ alert("Selecione período"); return; }
+        periodoOrigemCopiar = periodo;
+        document.getElementById('origemPeriodo').value = periodo;
+        document.getElementById('destinoPeriodo').value = '';
+        document.getElementById('modalCopiarPeriodo').style.display = 'flex';
+    });
+    
+    document.getElementById('confirmarCopiarPeriodoBtn')?.addEventListener('click',()=>{
+        let destino = document.getElementById('destinoPeriodo').value;
+        if(!destino){ alert("Destino?"); return; }
+        if(periodosProcessados.has(destino)){ alert("Período já processado!"); return; }
+        let mapOrigem = infotiposPorPeriodo.get(periodoOrigemCopiar);
+        if(!mapOrigem){ alert("Origem sem dados"); return; }
+        let mapDestino = new Map();
+        for(let [colId, data] of mapOrigem) mapDestino.set(colId, { rubricas: data.rubricas || data, estado: "edicao" });
+        infotiposPorPeriodo.set(destino, mapDestino);
+        saveCurrentCompanyData();
+        alert(`Copiado ${periodoOrigemCopiar} para ${destino}`);
+        fecharModalCopiar();
+        document.getElementById('periodoInfotipo').value = destino;
+        carregarInfotiposParaPeriodo(destino);
+        marcarAlteracao();
+    });
+    
+    function fecharModalCopiar(){ document.getElementById('modalCopiarPeriodo').style.display = 'none'; }
+    window.fecharModalCopiar = fecharModalCopiar;
+    
+    function atualizarListaPeriodosProcessamento(){
+        let container = document.getElementById('periodosLista');
+        let selProcessar = document.getElementById('selectPeriodoProcessar');
+        let periodosUnicos = new Set();
+        for(let [periodo, _] of infotiposPorPeriodo) periodosUnicos.add(periodo);
+        let periodosArray = Array.from(periodosUnicos).sort();
+        selProcessar.innerHTML = '<option value="">Selecione</option>' + periodosArray.map(p=>`<option value="${p}">${p}</option>`).join('');
+        container.innerHTML = '';
+        for(let periodo of periodosArray){
+            let status = periodosProcessados.has(periodo) ? 'processado' : (periodosEncerrados.has(periodo) ? 'encerrado' : 'pendente');
+            let statusText = status === 'processado' ? '✅ Processado' : (status === 'encerrado' ? '🔒 Encerrado' : '⏳ Pendente');
+            let statusClass = status === 'processado' ? 'status-processado' : (status === 'encerrado' ? 'status-encerrado' : 'status-pendente');
+            container.innerHTML += `<div class="periodo-item"><div><strong>${periodo}</strong> <span class="status-badge ${statusClass}">${statusText}</span></div><div><button class="btn btn-info btn-sm" onclick="verDetalhePeriodo('${periodo}')">📋 Ver</button></div></div>`;
+        }
+    }
+    
+    window.verDetalhePeriodo = function(periodo){
+        let empresa = empresas.find(e => e.id === empresaAtualId);
+        let mapPeriodo = infotiposPorPeriodo.get(periodo) || new Map();
+        let html = `<div class="report-header"><h2>${empresa?.nome || "WSTB"}</h2><p>NIF: ${empresa?.nif || "---"} | ${empresa?.endereco || ""}</p><p>📞 ${empresa?.telefones || ""} | 📧 ${empresa?.email || ""}</p><hr></div><h3 style="text-align:center">Detalhe do Período: ${periodo}</h3>
+        <table class="excel-table"><thead><tr><th>Colaborador</th><th>Função</th><th>Rubricas</th><th>Venc</th><th>Desc</th><th>Base INSS</th><th>INSS 3%</th><th>Base IRT</th><th>IRT</th><th>Líquido</th></tr></thead><tbody>`;
+        for(let [colId, data] of mapPeriodo){
+            let col = colaboradores.find(c=>c.id===colId);
+            if(!col) continue;
+            let rubricas = data.rubricas || data;
+            let calc = processarRubricasComCalculos(rubricas);
+            let rubHtml = rubricas.map(r=>`${r.descricao}: ${formatNumber(r.valor)}`).join('<br>');
+            html += `<tr><td colspan="2">${col.nome} - ${getFuncaoNome(col.funcaoId)}</td><td>${rubHtml}</td><td class="text-right">${formatNumber(calc.totalVenc)}</td><td class="text-right">${formatNumber(calc.totalDesc)}</td><td class="text-right">${formatNumber(calc.baseINSS)}</td><td class="text-right">${formatNumber(calc.inssColab)}</td><td class="text-right">${formatNumber(calc.baseIRT)}</td><td class="text-right">${formatNumber(calc.irt)}</td><td class="text-right"><strong>${formatNumber(calc.liquido)}</strong></td></tr>`;
+        }
+        html += `</tbody></table>`;
+        document.getElementById('modalDetalheConteudo').innerHTML = html;
+        document.getElementById('modalDetalheProcessamento').style.display = 'flex';
+    };
+    
+    function fecharModalDetalhe(){ document.getElementById('modalDetalheProcessamento').style.display = 'none'; }
+    window.fecharModalDetalhe = fecharModalDetalhe;
+    
+    document.getElementById('processarFolhaBtn')?.addEventListener('click',()=>{
+        let periodo = document.getElementById('selectPeriodoProcessar').value;
+        if(!periodo){ alert("Selecione período"); return; }
+        if(!periodosEncerrados.has(periodo)){ alert("Período deve estar ENCERRADO!"); return; }
+        if(periodosProcessados.has(periodo)){ alert("Já processado!"); return; }
+        
+        let mapPeriodo = infotiposPorPeriodo.get(periodo) || new Map();
+        let resultados = [];
+        for(let [colId, data] of mapPeriodo){
+            let rubricas = data.rubricas || data;
+            let calc = processarRubricasComCalculos(rubricas);
+            resultados.push({ colaboradorId:colId, rubricasDetalhadas:rubricas, ...calc });
+        }
+        processamentos.push({ periodo, dataProcessamento:new Date().toISOString(), resultados });
+        periodosProcessados.add(periodo);
+        for(let [colId, data] of mapPeriodo) mapPeriodo.set(colId, { rubricas: data.rubricas || data, estado: "processado" });
+        saveCurrentCompanyData();
+        alert(`✅ ${periodo} processado!`);
+        atualizarListaPeriodosProcessamento();
+        popularPeriodosRelatorios();
+        marcarAlteracao();
+    });
+    
+    document.getElementById('copiarMesAnteriorBtn')?.addEventListener('click',()=>{
+        if(processamentos.length===0){ alert("Nenhum anterior"); return; }
+        let ultimo = processamentos[processamentos.length-1];
+        let novoPeriodo = prompt("Novo período (YYYY-MM):", "2025-04");
+        if(!novoPeriodo) return;
+        if(!infotiposPorPeriodo.has(novoPeriodo)) infotiposPorPeriodo.set(novoPeriodo, new Map());
+        let novoMap = infotiposPorPeriodo.get(novoPeriodo);
+        for(let res of ultimo.resultados) novoMap.set(res.colaboradorId, { rubricas: res.rubricasDetalhadas, estado: "edicao" });
+        saveCurrentCompanyData();
+        alert(`Copiado para ${novoPeriodo}`);
+        atualizarListaPeriodosProcessamento();
+        marcarAlteracao();
+    });
+    
+    function popularPeriodosRelatorios(){
+        let sel = document.getElementById('selectPeriodoRelatorio');
+        sel.innerHTML = '<option value="">Selecione</option>';
+        for(let proc of processamentos) sel.innerHTML += `<option value="${proc.periodo}">${proc.periodo}</option>`;
+        let selFuncao = document.getElementById('filtroFuncaoRelatorio');
+        selFuncao.innerHTML = '<option value="">Todas</option>' + funcoes.map(f=>`<option value="${f.nome}">${f.nome}</option>`).join('');
+    }
+    
+    function getProcessamentoPorPeriodo(periodo){ return processamentos.find(p=>p.periodo===periodo); }
+    
+    function mostrarRelatorio(conteudo){
+        document.getElementById('modalRelatorioConteudo').innerHTML = `<div>${conteudo}</div>`;
+        document.getElementById('modalRelatorio').style.display = 'flex';
+    }
+    function fecharModalRelatorio(){ document.getElementById('modalRelatorio').style.display = 'none'; }
+    window.fecharModalRelatorio = fecharModalRelatorio;
+    function imprimirRelatorio(){ let c = document.getElementById('modalRelatorioConteudo').innerHTML; let w = window.open(); w.document.write(`<html><head><title>Relatório</title><style>body{font-family:Arial;padding:20px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px}th{background:#2c7da0;color:white}.text-right{text-align:right}</style></head><body>${c}</body></html>`); w.print(); w.close(); }
+    window.imprimirRelatorio = imprimirRelatorio;
+    
+    function gerarReciboDuplicado(r, col, periodo, empresa){
+        let vencimentos = r.rubricasDetalhadas.filter(rub => rub.tipo === 'vencimento');
+        let inssDesc = r.rubricasDetalhadas.filter(rub => rub.descricao === "INSS 3%");
+        let irtDesc = r.rubricasDetalhadas.filter(rub => rub.descricao === "IRT");
+        let adiantamentoDesc = r.rubricasDetalhadas.filter(rub => rub.descricao === "Adiantamento");
+        let outrosDescontos = r.rubricasDetalhadas.filter(rub => rub.tipo === 'desconto' && rub.descricao !== "INSS 3%" && rub.descricao !== "IRT" && rub.descricao !== "Adiantamento");
+        let rubricasOrdenadas = [...vencimentos, ...inssDesc, ...irtDesc, ...adiantamentoDesc, ...outrosDescontos];
+        
+        return `<div class="recibo-metade">
+            <div class="report-header"><h2>${empresa?.nome || "WSTB"}</h2><p>NIF: ${empresa?.nif || "---"} | ${empresa?.endereco || ""}</p><p>📞 ${empresa?.telefones || ""} | 📧 ${empresa?.email || ""}</p><hr></div>
+            <h4 style="text-align:center">RECIBO - CÓPIA EMPRESA</h4>
+            <p><strong>Período: ${periodo}</strong></p>
+            <hr>
+            <p><strong>${col?.nome}</strong><br>NIF: ${col?.nif} | INSS: ${col?.numInss}<br>Função: ${getFuncaoNome(col?.funcaoId)}</p>
+            <hr>
+            <table style="width:100%">
+                <thead><tr><th>Rubrica</th><th class="text-right">Valor (Kz)</th></tr></thead>
+                <tbody>
+                    ${rubricasOrdenadas.map(rub => `<tr><td>${rub.descricao}</td><td class="text-right">${rub.tipo==='vencimento'?'+':'-'} ${formatNumber(rub.valor)}</td></tr>`).join('')}
+                    <tr style="background:#e8f4f8"><td><strong>Total Vencimentos</strong></td><td class="text-right"><strong>${formatNumber(r.totalVenc)}</strong></td></tr>
+                    <tr><td>Total Descontos</td><td class="text-right">${formatNumber(r.totalDesc)}</td></tr>
+                    <tr><td>INSS 3%</td><td class="text-right">${formatNumber(r.inssColab)}</td></tr>
+                    <tr><td>IRT</td><td class="text-right">${formatNumber(r.irt)}</td></tr>
+                    <tr style="background:#d4edda"><td><strong>SALÁRIO LÍQUIDO</strong></td><td class="text-right"><strong>${formatNumber(r.liquido)}</strong></td></tr>
+                </tbody>
+            </table>
+            <div class="assinatura">
+                <p>_________________________</p>
+                <p>Assinatura</p>
+            </div>
+        </div>`;
+    }
+    
+    document.getElementById('gerarRecibosBtn')?.addEventListener('click',()=>{
+        let periodo = document.getElementById('selectPeriodoRelatorio').value;
+        let filtro = document.getElementById('filtroFuncaoRelatorio').value;
+        let proc = getProcessamentoPorPeriodo(periodo);
+        if(!proc){ alert("Período não processado"); return; }
+        let empresa = empresas.find(e => e.id === empresaAtualId);
+        let recibos = '';
+        for(let r of proc.resultados){
+            let col = colaboradores.find(c=>c.id===r.colaboradorId);
+            if(filtro && getFuncaoNome(col?.funcaoId) !== filtro) continue;
+            recibos += `<div class="recibo-duplicado">${gerarReciboDuplicado(r, col, periodo, empresa)}<div class="recibo-metade">
+                <div class="report-header"><h2>${empresa?.nome || "WSTB"}</h2><p>NIF: ${empresa?.nif || "---"} | ${empresa?.endereco || ""}</p><p>📞 ${empresa?.telefones || ""} | 📧 ${empresa?.email || ""}</p><hr></div>
+                <h4 style="text-align:center">RECIBO - CÓPIA COLABORADOR</h4>
+                <p><strong>Período: ${periodo}</strong></p>
+                <hr>
+                <p><strong>${col?.nome}</strong><br>NIF: ${col?.nif} | INSS: ${col?.numInss}<br>Função: ${getFuncaoNome(col?.funcaoId)}</p>
+                <hr>
+                <table style="width:100%">
+                    <thead><tr><th>Rubrica</th><th class="text-right">Valor (Kz)</th></tr></thead>
+                    <tbody>
+                        ${r.rubricasDetalhadas.map(rub => `<tr><td>${rub.descricao}</td><td class="text-right">${rub.tipo==='vencimento'?'+':'-'} ${formatNumber(rub.valor)}</td></tr>`).join('')}
+                        <tr style="background:#e8f4f8"><td><strong>Total Vencimentos</strong></td><td class="text-right"><strong>${formatNumber(r.totalVenc)}</strong></td></tr>
+                        <tr><td>Total Descontos</td><td class="text-right">${formatNumber(r.totalDesc)}</td></tr>
+                        <tr><td>INSS 3%</td><td class="text-right">${formatNumber(r.inssColab)}</td></tr>
+                        <tr><td>IRT</td><td class="text-right">${formatNumber(r.irt)}</td></tr>
+                        <tr style="background:#d4edda"><td><strong>SALÁRIO LÍQUIDO</strong></td><td class="text-right"><strong>${formatNumber(r.liquido)}</strong></td></tr>
+                    </tbody>
+                </table>
+                <div class="assinatura">
+                    <p>_________________________</p>
+                    <p>Assinatura</p>
+                </div>
+            </div></div>`;
+        }
+        mostrarRelatorio(recibos);
+    });
+    
+    document.getElementById('gerarMapaSalarialBtn')?.addEventListener('click',()=>{
+        let periodo = document.getElementById('selectPeriodoRelatorio').value;
+        let proc = getProcessamentoPorPeriodo(periodo);
+        if(!proc){ alert("Período não processado"); return; }
+        let empresa = empresas.find(e => e.id === empresaAtualId);
+        let html = `<div class="report-header"><h2>${empresa?.nome || "WSTB"}</h2><p>NIF: ${empresa?.nif || "---"} | ${empresa?.endereco || ""}</p><p>📞 ${empresa?.telefones || ""} | 📧 ${empresa?.email || ""}</p><hr></div><h3 style="text-align:center">MAPA SALARIAL - ${periodo}</h3>
+        <table class="excel-table"><thead><tr><th>Colaborador</th><th>Função</th><th class="text-right">Vencimentos</th><th class="text-right">Descontos</th><th class="text-right">Base INSS</th><th class="text-right">INSS 3%</th><th class="text-right">Base IRT</th><th class="text-right">IRT</th><th class="text-right">Líquido</th><th class="text-right">Encargo 8%</th></tr></thead><tbody>`;
+        let totalLiq=0, totalVenc=0, totalDesc=0, totalINSS=0, totalIRT=0, totalEncargo=0;
+        for(let r of proc.resultados){
+            let col = colaboradores.find(c=>c.id===r.colaboradorId);
+            html += `<tr><td>${col?.nome}</td><td>${getFuncaoNome(col?.funcaoId)}</td><td class="text-right">${formatNumber(r.totalVenc)}</td><td class="text-right">${formatNumber(r.totalDesc)}</td><td class="text-right">${formatNumber(r.baseINSS)}</td><td class="text-right">${formatNumber(r.inssColab)}</td><td class="text-right">${formatNumber(r.baseIRT)}</td><td class="text-right">${formatNumber(r.irt)}</td><td class="text-right"><strong>${formatNumber(r.liquido)}</strong></td><td class="text-right">${formatNumber(r.encargo)}</td></tr>`;
+            totalLiq += r.liquido;
+            totalVenc += r.totalVenc;
+            totalDesc += r.totalDesc;
+            totalINSS += r.inssColab;
+            totalIRT += r.irt;
+            totalEncargo += r.encargo;
+        }
+        html += `<tr class="total-row"><td colspan="2"><strong>TOTAL (${proc.resultados.length} registros)</strong></td><td class="text-right"><strong>${formatNumber(totalVenc)}</strong></td><td class="text-right"><strong>${formatNumber(totalDesc)}</strong></td><td class="text-right"></td><td class="text-right"><strong>${formatNumber(totalINSS)}</strong></td><td class="text-right"></td><td class="text-right"><strong>${formatNumber(totalIRT)}</strong></td><td class="text-right"><strong>${formatNumber(totalLiq)}</strong></td><td class="text-right"><strong>${formatNumber(totalEncargo)}</strong></td></tr></tbody></table>`;
+        mostrarRelatorio(html);
+    });
+    
+    document.getElementById('gerarMapaIRTBtn')?.addEventListener('click',()=>{
+        let periodo = document.getElementById('selectPeriodoRelatorio').value;
+        let proc = getProcessamentoPorPeriodo(periodo);
+        if(!proc){ alert("Período não processado"); return; }
+        let empresa = empresas.find(e => e.id === empresaAtualId);
+        let html = `<div class="report-header"><h2>${empresa?.nome || "WSTB"}</h2><p>NIF: ${empresa?.nif || "---"} | ${empresa?.endereco || ""}</p><p>📞 ${empresa?.telefones || ""} | 📧 ${empresa?.email || ""}</p><hr></div><h3 style="text-align:center">MAPA IRT - ${periodo}</h3>
+        <table class="excel-table"><thead><tr><th>Colaborador</th><th>Função</th><th class="text-right">Base Cálculo</th><th class="text-right">Valor IRT</th></tr></thead><tbody>`;
+        let totalIRT=0;
+        for(let r of proc.resultados){
+            let col = colaboradores.find(c=>c.id===r.colaboradorId);
+            html += `<tr><td>${col?.nome}</td><td>${getFuncaoNome(col?.funcaoId)}</td><td class="text-right">${formatNumber(r.baseIRT)}</td><td class="text-right">${formatNumber(r.irt)}</td></tr>`;
+            totalIRT += r.irt;
+        }
+        html += `<tr class="total-row"><td colspan="2"><strong>TOTAL (${proc.resultados.length} registros)</strong></td><td class="text-right"></td><td class="text-right"><strong>${formatNumber(totalIRT)}</strong></td></tr></tbody></table>`;
+        mostrarRelatorio(html);
+    });
+    
+    document.getElementById('gerarMapaSegSocialBtn')?.addEventListener('click',()=>{
+        let periodo = document.getElementById('selectPeriodoRelatorio').value;
+        let proc = getProcessamentoPorPeriodo(periodo);
+        if(!proc){ alert("Período não processado"); return; }
+        let empresa = empresas.find(e => e.id === empresaAtualId);
+        let html = `<div class="report-header"><h2>${empresa?.nome || "WSTB"}</h2><p>NIF: ${empresa?.nif || "---"} | ${empresa?.endereco || ""}</p><p>📞 ${empresa?.telefones || ""} | 📧 ${empresa?.email || ""}</p><hr></div><h3 style="text-align:center">MAPA SEGURANÇA SOCIAL - ${periodo}</h3>
+        <table class="excel-table"><thead><tr><th>Colaborador</th><th>Função</th><th class="text-right">Base INSS</th><th class="text-right">INSS 3%</th><th class="text-right">INSS Patronal 8%</th><th class="text-right">Total</th></tr></thead><tbody>`;
+        let totalFunc=0, totalPat=0;
+        for(let r of proc.resultados){
+            let col = colaboradores.find(c=>c.id===r.colaboradorId);
+            html += `<tr><td colspan="2">${col?.nome} - ${getFuncaoNome(col?.funcaoId)}</td><td class="text-right">${formatNumber(r.baseINSS)}</td><td class="text-right">${formatNumber(r.inssColab)}</td><td class="text-right">${formatNumber(r.encargo)}</td><td class="text-right">${formatNumber(r.inssColab+r.encargo)}</td></tr>`;
+            totalFunc += r.inssColab;
+            totalPat += r.encargo;
+        }
+        html += `<tr class="total-row"><td colspan="2"><strong>TOTAL (${proc.resultados.length} registros)</strong></td><td class="text-right"></td><td class="text-right"><strong>${formatNumber(totalFunc)}</strong></td><td class="text-right"><strong>${formatNumber(totalPat)}</strong></td><td class="text-right"><strong>${formatNumber(totalFunc+totalPat)}</strong></td></tr></tbody></table>`;
+        mostrarRelatorio(html);
+    });
+    
+    document.getElementById('gerarMapaContabilisticoBtn')?.addEventListener('click',()=>{
+        let periodo = document.getElementById('selectPeriodoRelatorio').value;
+        let proc = getProcessamentoPorPeriodo(periodo);
+        if(!proc){ alert("Período não processado"); return; }
+        let empresa = empresas.find(e => e.id === empresaAtualId);
+        let html = `<div class="report-header"><h2>${empresa?.nome || "WSTB"}</h2><p>NIF: ${empresa?.nif || "---"} | ${empresa?.endereco || ""}</p><p>📞 ${empresa?.telefones || ""} | 📧 ${empresa?.email || ""}</p><hr></div><h3 style="text-align:center">MAPA CONTABILÍSTICO - ${periodo}</h3>
+        <table class="excel-table"><thead><tr><th>Conta</th><th>Descrição</th><th class="text-right">Débito</th><th class="text-right">Crédito</th></tr></thead><tbody>`;
+        let totaisPorConta = new Map();
+        for(let r of proc.resultados){
+            for(let rub of r.rubricasDetalhadas){
+                let mapping = mappingInfotipoFuncaoConta.find(m => m.infotipo === rub.descricao && (m.funcaoId === null || m.funcaoId === colaboradores.find(c=>c.id===r.colaboradorId)?.funcaoId));
+                if(mapping){
+                    let conta = planoContas.find(c=>c.id===mapping.contaId);
+                    if(conta){
+                        let valor = rub.valor;
+                        if(!totaisPorConta.has(conta.id)) totaisPorConta.set(conta.id, { conta, debito:0, credito:0 });
+                        let t = totaisPorConta.get(conta.id);
+                        if(mapping.movimento === 'debito') t.debito += valor;
+                        else t.credito += valor;
+                    }
+                }
+            }
+            let inssMap = mappingInfotipoFuncaoConta.find(m => m.infotipo === "INSS 3%");
+            if(inssMap){
+                let conta = planoContas.find(c=>c.id===inssMap.contaId);
+                if(conta){
+                    if(!totaisPorConta.has(conta.id)) totaisPorConta.set(conta.id, { conta, debito:0, credito:0 });
+                    if(inssMap.movimento === 'debito') totaisPorConta.get(conta.id).debito += r.inssColab;
+                    else totaisPorConta.get(conta.id).credito += r.inssColab;
+                }
+            }
+            let patronalMap = mappingInfotipoFuncaoConta.find(m => m.infotipo === "INSS Patronal 8%");
+            if(patronalMap){
+                let conta = planoContas.find(c=>c.id===patronalMap.contaId);
+                if(conta){
+                    if(!totaisPorConta.has(conta.id)) totaisPorConta.set(conta.id, { conta, debito:0, credito:0 });
+                    if(patronalMap.movimento === 'debito') totaisPorConta.get(conta.id).debito += r.encargo;
+                    else totaisPorConta.get(conta.id).credito += r.encargo;
+                }
+            }
+            let irtMap = mappingInfotipoFuncaoConta.find(m => m.infotipo === "IRT");
+            if(irtMap){
+                let conta = planoContas.find(c=>c.id===irtMap.contaId);
+                if(conta){
+                    if(!totaisPorConta.has(conta.id)) totaisPorConta.set(conta.id, { conta, debito:0, credito:0 });
+                    if(irtMap.movimento === 'debito') totaisPorConta.get(conta.id).debito += r.irt;
+                    else totaisPorConta.get(conta.id).credito += r.irt;
+                }
+            }
+        }
+        for(let t of totaisPorConta.values()){
+            html += `<tr><td colspan="2">${t.conta.numero} - ${t.conta.descricao}</td><td class="text-right">${formatNumber(t.debito)}</td><td class="text-right">${formatNumber(t.credito)}</td></tr>`;
+        }
+        html += `</tbody></table>`;
+        mostrarRelatorio(html);
+    });
+    
+    function prepararImportacao(rows, tipo, progressId, errorId, transformFn) {
+        let erros = [];
+        let dadosValidos = [];
+        for(let i=1; i<rows.length; i++) {
+            if(rows[i] && rows[i][0]) {
+                try {
+                    let item = transformFn(rows[i], i);
+                    if(item) dadosValidos.push(item);
+                } catch(e) {
+                    erros.push(`Linha ${i+1}: ${e.message}`);
+                }
+            }
+            showProgress(progressId, i, rows.length-1);
+        }
+        if(erros.length > 0) showErrors(errorId, erros);
+        if(dadosValidos.length > 0) {
+            dadosImportadosTemp = { tipo, dados: dadosValidos };
+            tipoImportacaoAtual = tipo;
+            document.getElementById('modalImportacaoConteudo').innerHTML = `<p>✅ ${dadosValidos.length} registros válidos para importar. Clique em "Confirmar Gravação" para finalizar.</p>`;
+            document.getElementById('modalImportacao').style.display = 'flex';
+        } else {
+            alert("Nenhum dado válido para importar!");
+        }
+    }
+    
+    document.getElementById('confirmarImportacaoBtn')?.addEventListener('click',()=>{
+        if(dadosImportadosTemp && tipoImportacaoAtual) {
+            if(tipoImportacaoAtual === 'colaboradores') {
+                dadosImportadosTemp.dados.forEach(d => colaboradores.push(d));
+                saveCurrentCompanyData();
+                renderizarColaboradores();
+                popularSelects();
+            } else if(tipoImportacaoAtual === 'planoContas') {
+                dadosImportadosTemp.dados.forEach(d => planoContas.push(d));
+                saveCurrentCompanyData();
+                renderizarPlanoContas();
+            } else if(tipoImportacaoAtual === 'mapping') {
+                dadosImportadosTemp.dados.forEach(d => mappingInfotipoFuncaoConta.push(d));
+                saveCurrentCompanyData();
+                renderizarMapping();
+            } else if(tipoImportacaoAtual === 'infotipo') {
+                for(let [key, rubs] of dadosImportadosTemp.dados) {
+                    let [periodo, colId] = key.split('|');
+                    if(!infotiposPorPeriodo.has(periodo)) infotiposPorPeriodo.set(periodo, new Map());
+                    infotiposPorPeriodo.get(periodo).set(parseInt(colId), { rubricas: rubs, estado: "edicao" });
+                }
+                saveCurrentCompanyData();
+                if(document.getElementById('periodoInfotipo').value) carregarInfotiposParaPeriodo(document.getElementById('periodoInfotipo').value);
+            }
+            alert("Dados importados com sucesso!");
+            fecharModalImportacao();
+            atualizarTudo();
+        }
+    });
+    
+    document.getElementById('importarColabExcel')?.addEventListener('change',e=>{
+        let file=e.target.files[0]; importFromExcel(file, (rows)=>{
+            prepararImportacao(rows, 'colaboradores', 'progressColab', 'errorColab', (row, idx) => {
+                if(!row[0]) throw new Error("Nome obrigatório");
+                return { id:Date.now()+idx, nome:row[0], nif:row[1]||"", numInss:row[2]||"", funcaoId:null };
+            });
+        }, 'progressColab', 'errorColab'); e.target.value='';
+    });
+    
+    document.getElementById('importarPlanoContasExcel')?.addEventListener('change',e=>{
+        let file=e.target.files[0]; importFromExcel(file, (rows)=>{
+            prepararImportacao(rows, 'planoContas', 'progressPlanoContas', 'errorPlanoContas', (row, idx) => {
+                if(!row[0]) throw new Error("Número da conta obrigatório");
+                return { id:Date.now()+idx, numero:row[0], descricao:row[1]||"", tipo:row[2]==='T'?'T':'M' };
+            });
+        }, 'progressPlanoContas', 'errorPlanoContas'); e.target.value='';
+    });
+    
+    document.getElementById('importarMappingExcel')?.addEventListener('change',e=>{
+        let file=e.target.files[0]; importFromExcel(file, (rows)=>{
+            prepararImportacao(rows, 'mapping', 'progressMapping', 'errorMapping', (row, idx) => {
+                if(!row[0]) throw new Error("Infotipo obrigatório");
+                return { id:Date.now()+idx, infotipo:row[0], funcaoId:row[1]?parseInt(row[1]):null, contaId:parseInt(row[2]), movimento:row[3]||'debito' };
+            });
+        }, 'progressMapping', 'errorMapping'); e.target.value='';
+    });
+    
+    document.getElementById('importarInfotipoExcel')?.addEventListener('change',e=>{
+        let file=e.target.files[0]; importFromExcel(file, (rows)=>{
+            let temp=new Map(); let erros=[];
+            for(let i=1;i<rows.length;i++){
+                if(rows[i] && rows[i][0]){
+                    try {
+                        if(!rows[i][1]) throw new Error("ColaboradorID obrigatório");
+                        let key=`${rows[i][0]}|${rows[i][1]}`;
+                        if(!temp.has(key)) temp.set(key,[]);
+                        temp.get(key).push({ tipo:rows[i][2], descricao:rows[i][3], valor:parseFloat(rows[i][4]) });
+                    } catch(e) { erros.push(`Linha ${i+1}: ${e.message}`); }
+                }
+                showProgress('progressInfotipo', i, rows.length-1);
+            }
+            if(erros.length > 0) showErrors('errorInfotipo', erros);
+            if(temp.size > 0) {
+                dadosImportadosTemp = { tipo: 'infotipo', dados: temp };
+                tipoImportacaoAtual = 'infotipo';
+                document.getElementById('modalImportacaoConteudo').innerHTML = `<p>✅ ${temp.size} colaboradores com infotipos para importar.</p>`;
+                document.getElementById('modalImportacao').style.display = 'flex';
+            } else { alert("Nenhum dado válido!"); }
+        }, 'progressInfotipo', 'errorInfotipo'); e.target.value='';
+    });
+    
+    document.getElementById('baixarTemplateColabBtn')?.addEventListener('click',()=>{
+        exportToExcel([["Nome","NIF","Nº INSS"],["Exemplo","123","INSS001"]], "template_colaboradores", ["Nome","NIF","Nº INSS"]);
+    });
+    document.getElementById('baixarTemplatePlanoContasBtn')?.addEventListener('click',()=>{
+        exportToExcel([["Numero","Descricao","Tipo"],["61111","Salários","M"]], "template_plano_contas", ["Numero","Descricao","Tipo"]);
+    });
+    document.getElementById('baixarTemplateMappingBtn')?.addEventListener('click',()=>{
+        exportToExcel([["Infotipo","FuncaoID","ContaID","Movimento"],["Salario Base","1","1","debito"]], "template_mapping", ["Infotipo","FuncaoID","ContaID","Movimento"]);
+    });
+    document.getElementById('baixarTemplateInfotipoBtn')?.addEventListener('click',()=>{
+        exportToExcel([["Periodo","ColaboradorID","Tipo","Descricao","Valor"],["2025-03","1","vencimento","Salario Base","450000"]], "template_infotipos", ["Periodo","ColaboradorID","Tipo","Descricao","Valor"]);
+    });
+    
+    document.getElementById('btnExcluirTudo')?.addEventListener('click',()=>{
+        if(confirm("⚠️ APAGAR TODOS OS DADOS DA EMPRESA ATUAL? Esta ação é IRREVERSÍVEL!")){
+            colaboradores = [];
+            funcoes = getDefaultFuncoes();
+            planoContas = getDefaultPlanoContas();
+            mappingInfotipoFuncaoConta = [];
+            infotiposPorPeriodo = new Map();
+            processamentos = [];
+            periodosEncerrados = new Set();
+            periodosProcessados = new Set();
+            saveCurrentCompanyData();
+            atualizarTudo();
+            alert("Dados da empresa atual apagados!");
+        }
+    });
+    
+    document.getElementById('backupDownloadBtn')?.addEventListener('click',()=>{
+        let data = {
+            colaboradores, funcoes, planoContas, mappingInfotipoFuncaoConta,
+            infotiposPorPeriodo: Array.from(infotiposPorPeriodo.entries()),
+            processamentos, periodosEncerrados: Array.from(periodosEncerrados),
+            periodosProcessados: Array.from(periodosProcessados)
+        };
+        let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+        let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`backup_${new Date().toISOString().slice(0,19)}.json`; a.click();
+    });
+    
+    document.getElementById('restoreBackupBtn')?.addEventListener('click',()=>document.getElementById('restoreFileInput').click());
+    document.getElementById('restoreFileInput')?.addEventListener('change',e=>{
+        let file=e.target.files[0], reader=new FileReader();
+        reader.onload=ev=>{
+            try{
+                let d=JSON.parse(ev.target.result);
+                colaboradores=d.colaboradores; funcoes=d.funcoes; planoContas=d.planoContas; mappingInfotipoFuncaoConta=d.mappingInfotipoFuncaoConta;
+                periodosEncerrados=new Set(d.periodosEncerrados||[]); periodosProcessados=new Set(d.periodosProcessados||[]);
+                infotiposPorPeriodo=new Map(); for(let [k,v] of d.infotiposPorPeriodo) infotiposPorPeriodo.set(k, new Map(v));
+                processamentos=d.processamentos; saveCurrentCompanyData(); atualizarTudo(); alert("Restaurado!");
+            }catch(e){ alert("Erro no arquivo"); }
+        }; reader.readAsText(file);
+    });
+    
+    document.getElementById('copiarLinkBtn')?.addEventListener('click',()=>{
+        if(window.powerBiUrl) {
+            navigator.clipboard.writeText(window.powerBiUrl);
+            alert("Link copiado para área de transferência!");
+        }
+    });
+    
+    let currentMenu = 'dashboard';
+    function mudarMenu(menu){
+        document.querySelectorAll('.menu-item').forEach(i=>i.classList.remove('active'));
+        document.querySelector(`.menu-item[data-menu="${menu}"]`).classList.add('active');
+        document.querySelectorAll('[id$="Panel"]').forEach(p=>p.classList.add('hidden'));
+        document.getElementById(`${menu}Panel`).classList.remove('hidden');
+        currentMenu = menu;
+        if(menu==='infotipos' && document.getElementById('periodoInfotipo').value) carregarInfotiposParaPeriodo(document.getElementById('periodoInfotipo').value);
+        if(menu==='associacoes') { popularSelectsMapping(); renderizarMapping(); }
+        if(menu==='processamento') atualizarListaPeriodosProcessamento();
+        if(menu==='relatorios') popularPeriodosRelatorios();
+        if(menu==='tabelas') { renderizarPlanoContas(); renderizarFuncoes(); }
+        if(menu==='empresas') renderizarListaEmpresas();
+        salvarAlteracao();
+    }
+    
+    document.querySelectorAll('.menu-item').forEach(item=>{
+        item.addEventListener('click',(e)=>{
+            let newMenu = item.dataset.menu;
+            if(newMenu === currentMenu) return;
+            if(temAlteracoesNaoSalvas){
+                pendingMenuChange = () => { mudarMenu(newMenu); };
+                document.getElementById('modalConfirmacao').style.display = 'flex';
+            } else {
+                mudarMenu(newMenu);
+            }
+        });
+    });
+    
+    function atualizarDashboard(){
+        document.getElementById('totalColabDash').innerText=colaboradores.length;
+        document.getElementById('totalFuncoesDash').innerText=funcoes.length;
+        document.getElementById('totalContasDash').innerText=planoContas.length;
+        document.getElementById('totalPeriodosDash').innerText=infotiposPorPeriodo.size;
+    }
+    
+    function atualizarTudo(){
+        renderizarColaboradores();
+        renderizarFuncoes();
+        renderizarPlanoContas();
+        renderizarMapping();
+        popularSelects();
+        popularSelectsFuncao();
+        renderizarAssociacoes();
+        popularSelectsMapping();
+        atualizarListaPeriodosProcessamento();
+        popularPeriodosRelatorios();
+        atualizarDashboard();
+        atualizarLinkPowerBI();
+        if(document.getElementById('periodoInfotipo').value) carregarInfotiposParaPeriodo(document.getElementById('periodoInfotipo').value);
+    }
+    
+    // Event listeners para empresas
+    document.getElementById('novaEmpresaBtn')?.addEventListener('click', abrirModalNovaEmpresa);
+    document.getElementById('editarEmpresaBtn')?.addEventListener('click', () => {
+        if(empresaAtualId) editarEmpresaModal(empresaAtualId);
+        else alert("Nenhuma empresa selecionada");
+    });
+    document.getElementById('excluirEmpresaBtn')?.addEventListener('click', () => {
+        if(empresaAtualId) excluirEmpresaConfirm(empresaAtualId);
+        else alert("Nenhuma empresa selecionada");
+    });
+    document.getElementById('novaEmpresaGestaoBtn')?.addEventListener('click', abrirModalNovaEmpresa);
+    document.getElementById('empresaSelect')?.addEventListener('change', (e) => {
+        const newId = parseInt(e.target.value);
+        if(newId !== empresaAtualId) {
+            if (temAlteracoesNaoSalvas) {
+                if (confirm("Há alterações não salvas. Deseja trocar de empresa mesmo assim?")) {
+                    saveCurrentCompanyData();
+                    loadCompanyData(newId);
+                    updateEmpresaSelect();
+                    mudarMenu('dashboard');
+                } else {
+                    updateEmpresaSelect(); // reset select
+                }
+            } else {
+                saveCurrentCompanyData();
+                loadCompanyData(newId);
+                updateEmpresaSelect();
+                mudarMenu('dashboard');
+            }
+        }
+    });
+    
+    // Inicialização
+    let primeiraLinha = document.querySelector('#rubricasContainer .rubrica-linha');
+    if(primeiraLinha){
+        let tipoSelect = primeiraLinha.querySelector('.tipoRubricaItem');
+        let descSelect = primeiraLinha.querySelector('.descRubricaItem');
+        tipoSelect.addEventListener('change', () => atualizarDropdownRubricasItem(descSelect));
+        atualizarDropdownRubricasItem(descSelect);
+        primeiraLinha.querySelector('.removerRubricaBtn').addEventListener('click', () => primeiraLinha.remove());
+    }
+    document.getElementById('adicionarRubricaLinhaBtn')?.addEventListener('click', adicionarLinhaRubrica);
+    document.getElementById('novaContaBtn')?.addEventListener('click',()=>{ let n=prompt("Nº Conta"); let d=prompt("Descrição"); let t=prompt("Tipo (M/T)"); if(n&&d){ planoContas.push({ id:Date.now(), numero:n, descricao:d, tipo:t==='T'?'T':'M' }); saveCurrentCompanyData(); renderizarPlanoContas(); marcarAlteracao(); } });
+    document.getElementById('novaFuncaoBtn')?.addEventListener('click',()=>{ let nome=prompt("Função"); if(nome) funcoes.push({ id:Date.now(), nome }); saveCurrentCompanyData(); renderizarFuncoes(); atualizarDashboard(); marcarAlteracao(); });
+    document.getElementById('novoColabBtn')?.addEventListener('click',()=>{ let nome=prompt("Nome"); if(nome){ colaboradores.push({ id:Date.now(), nome, nif:"", numInss:"", funcaoId:null }); saveCurrentCompanyData(); renderizarColaboradores(); popularSelects(); atualizarDashboard(); marcarAlteracao(); } });
+    document.getElementById('selectAllColab')?.addEventListener('change',(e)=>document.querySelectorAll('.select-colab-cb').forEach(cb=>cb.checked=e.target.checked));
+    document.getElementById('excluirMassaColabBtn')?.addEventListener('click',excluirSelecionadosMassa);
+    
+    loadAllCompaniesFromLocalStorage();
+    window.fecharModalEmpresa = fecharModalEmpresa;
+</script>
+</body>
+</html>
